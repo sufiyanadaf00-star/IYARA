@@ -425,3 +425,147 @@ select,input,textarea{border:1px solid #d1aaa4;background:#fff6ee;border-radius:
 @media(prefers-reduced-motion:reduce){
     *{scroll-behavior:auto!important;transition:none!important}
 }
+/* ===================================
+   IYARA LIVE EDIT MODE
+=================================== */
+
+.live-editor-toolbar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #fff5ee;
+    border: 1px solid #d6aaa5;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px #4e102333;
+}
+
+.live-editor-toolbar span {
+    font-size: 12px;
+    color: #65152b;
+}
+
+.live-editor-toolbar .button {
+    padding: 9px 16px;
+    font-size: 12px;
+}
+
+.live-editor-ready .toast {
+    bottom: 95px;
+}
+
+
+/* CLICKABLE PHOTOS */
+
+.live-edit-mode .photo-slot[data-photo],
+.live-edit-mode .photo-slot[data-product-photo] {
+    cursor: pointer;
+    outline: 2px dashed #ad6379;
+    outline-offset: -3px;
+}
+
+.live-edit-mode .photo-slot[data-photo]::after,
+.live-edit-mode .photo-slot[data-product-photo]::after {
+    content: "✎ Change Photo";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    background: #65152b;
+    color: #fff5ee;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 15px #0002;
+}
+
+.live-edit-mode .photo-slot:hover {
+    filter: brightness(.96);
+}
+
+
+/* EDITABLE TEXT AND PRICES */
+
+.live-edit-mode .announcement-main,
+.live-edit-mode .offer-copy p,
+.live-edit-mode .product-info h3,
+.live-edit-mode .product-info p,
+.live-edit-mode .detail-info h1,
+.live-edit-mode .detail-price {
+    outline: 1px dashed #b57b89;
+    outline-offset: 4px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.live-edit-mode .product-info h3:hover,
+.live-edit-mode .product-info p:hover {
+    background: #efd0c8;
+}
+
+
+/* EDITING POPUP */
+
+.live-editor-dialog {
+    width: min(420px, 90%);
+    padding: 28px;
+    background: #fff5ee;
+    color: #39161c;
+    border: 1px solid #d6aaa5;
+    border-radius: 14px;
+    box-shadow: 0 15px 50px #4e102344;
+}
+
+.live-editor-dialog::backdrop {
+    background: #39161c66;
+    backdrop-filter: blur(3px);
+}
+
+.live-editor-dialog h2 {
+    color: #65152b;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.live-editor-dialog input {
+    width: 100%;
+    margin: 8px 0 20px;
+}
+
+.live-editor-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 670px) {
+
+    .live-editor-toolbar {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .live-editor-toolbar span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .live-edit-mode .photo-slot::after {
+        font-size: 10px;
+        padding: 7px 10px;
+    }
+
+}

@@ -1555,3 +1555,572 @@ if (page === "admin") {
 }
 
 save();
+/* ===================================
+   IYARA LIVE EDIT MODE
+=================================== */
+
+if (hasDemoAccess() && page !== "admin") {
+
+    let editing = sessionStorage.getItem("iyara-live-edit") === "on";
+
+    let selectedPhoto = null;
+    let selectedText = null;
+    let uploading = false;
+
+
+    /* CREATE OWNER TOOLBAR */
+
+    const toolbar = document.createElement("div");
+
+    toolbar.className = "live-editor-toolbar";
+
+    toolbar.innerHTML = `
+        <span>Owner Preview</span>
+
+        <button type="button" class="button"
+            id="live-edit-toggle">
+            Edit Mode
+        </button>
+
+        <a class="button outline"
+           href="index.html?page=admin">
+            Dashboard
+        </a>
+    `;
+
+    document.body.appendChild(toolbar);
+    document.body.classList.add("live-editor-ready");
+
+
+    /* HIDDEN PHOTO UPLOADER */
+
+    const photoPicker = document.createElement("input");
+
+    photoPicker.type = "file";
+    photoPicker.accept = "image/jpeg,image/png,image/webp";
+    photoPicker.hidden = true;
+
+    document.body.appendChild(photoPicker);
+
+
+    /* CREATE TEXT EDITING POPUP */
+
+    const editorDialog = document.createElement("dialog");
+
+    editorDialog.className = "live-editor-dialog";
+
+    editorDialog.innerHTML = `
+        <form id="live-text-form">
+
+            <h2 id="live-editor-title">Edit Details</h2>
+
+            <label>
+                <span id="live-field-label">New value</span>
+
+                <input id="live-edit-value" required>
+            </label>
+
+            <div class="live-editor-actions">
+
+                <button type="button"
+                    class="button outline"
+                    id="live-edit-cancel">
+                    Cancel
+                </button>
+
+                <button type="submit" class="button">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+    `;
+
+    document.body.appendChild(editorDialog);
+
+
+    /* TURN EDIT MODE ON OR OFF */
+
+    function applyLiveEditMode() {
+
+        document.body.classList.toggle(
+            "live-edit-mode", editing
+        );
+
+        $("#live-edit-toggle").textContent =
+            editing ? "Done Editing" : "Edit Mode";
+
+        $("#live-edit-toggle").setAttribute(
+            "aria-pressed", String(editing)
+        );
+
+        sessionStorage.setItem(
+            "iyara-live-edit", editing ? "on" : "off"
+        );
+
+        refreshEditFocus();
+
+    }
+
+    $("#live-edit-toggle").addEventListener("click", () => {
+
+        if (!hasDemoAccess()) return;
+
+        editing = !editing;
+
+        applyLiveEditMode();
+
+        toast(editing
+            ? "Edit Mode enabled. Click a photo or highlighted text."
+            : "Edit Mode disabled."
+        );
+
+    });
+
+
+    /* KEYBOARD ACCESSIBILITY */
+
+    function refreshEditFocus() {
+
+        $$("[data-editor-focus]").forEach(element => {
+
+            element.removeAttribute("tabindex");
+            element.removeAttribute("role");
+            element.removeAttribute("data-editor-focus");
+
+        });
+
+        if (!editing) return;
+
+        $$(
+            ".photo-slot[data-photo]," +
+            ".photo-slot[data-product-photo]," +
+            ".announcement-main," +
+            ".offer-copy p," +
+            ".product-info p," +
+            ".detail-info h1," +
+            ".detail-price"
+        ).forEach(element => {
+
+            if (!element.closest("a, button")) {
+
+                element.tabIndex = 0;
+                element.setAttribute("role", "button");
+                element.setAttribute("data-editor-focus", "true");
+
+            }
+
+        });
+
+    }
+
+    document.addEventListener("keydown", event => {
+
+        if (!editing || !hasDemoAccess()) return;
+
+        if (
+            event.target.matches("[data-editor-focus]") &&
+            (event.key === "Enter" || event.key === " ")
+        ) {
+
+            event.preventDefault();
+            event.target.click();
+
+        }
+
+    });
+
+
+    /* IDENTIFY CLICKED PHOTO OR TEXT */
+
+    function getEditTarget(element) {
+
+        const photo = element.closest(".photo-slot");
+
+        if (photo?.dataset.photo) {
+
+            return {
+                type: "site-photo",
+                key: photo.dataset.photo
+            };
+
+        }
+
+        if (photo?.dataset.productPhoto) {
+
+            return {
+                type: "product-photo",
+                id: photo.dataset.productPhoto
+            };
+
+        }
+
+
+        /* TOP ANNOUNCEMENT */
+
+        const announcement =
+            element.closest(".announcement-main");
+
+        if (announcement) {
+
+            return {
+                type: "banner",
+                field: "announcement",
+                label: "Edit Announcement",
+                value: announcement.textContent.trim()
+            };
+
+        }
+
+
+        /* HOMEPAGE OFFER */
+
+        const offer = element.closest(".offer-copy p");
+
+        if (offer) {
+
+            return {
+                type: "banner",
+                field: "offer",
+                label: "Edit Offer",
+                value: offer.textContent.trim()
+            };
+
+        }
+
+
+        /* PRODUCT NAME OR PRICE */
+
+        const textElement = element.closest(
+            ".product-info h3, " +
+            ".product-info p, " +
+            ".detail-info h1, " +
+            ".detail-price"
+        );
+
+        if (!textElement) return null;
+
+        const card = textElement.closest(".product-card");
+
+        const id =
+            card?.querySelector("[data-product-photo]")
+                ?.dataset.productPhoto
+            || params.get("id");
+
+        const product = find(id);
+
+        if (!product) return null;
+
+        const field = textElement.matches(
+            ".product-info h3, .detail-info h1"
+        ) ? "name" : "price";
+
+        return {
+
+            type: "product-text",
+            id: product.id,
+            field,
+
+            label: field === "name"
+                ? "Edit Product Name"
+                : "Edit Product Price (₹)",
+
+            value: product[field]
+
+        };
+
+    }
+
+
+    /* OPEN EDITING POPUP */
+
+    function openTextEditor(target) {
+
+        selectedText = target;
+
+        const input = $("#live-edit-value");
+
+        $("#live-editor-title").textContent = target.label;
+        $("#live-field-label").textContent = target.label;
+
+        if (target.field === "price") {
+
+            input.type = "number";
+            input.min = "1";
+            input.step = "0.01";
+
+        } else {
+
+            input.type = "text";
+            input.maxLength = 100;
+
+        }
+
+        input.value = target.value;
+
+        editorDialog.showModal();
+        input.focus();
+
+    }
+
+
+    /* CLICK DIRECTLY ON WEBSITE CONTENT */
+
+    document.addEventListener("click", event => {
+
+        if (!editing || !hasDemoAccess()) return;
+
+        let target = getEditTarget(event.target);
+
+        // Allow keyboard activation of photos inside links.
+
+        if (
+            !target &&
+            event.detail === 0 &&
+            event.target.matches("a")
+        ) {
+
+            const photo = event.target.querySelector(
+                "[data-photo], [data-product-photo]"
+            );
+
+            if (photo) target = getEditTarget(photo);
+
+        }
+
+        if (!target) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (
+            target.type === "site-photo" ||
+            target.type === "product-photo"
+        ) {
+
+            if (uploading) return;
+
+            selectedPhoto = target;
+
+            photoPicker.value = "";
+
+            photoPicker.click();
+
+        } else {
+
+            openTextEditor(target);
+
+        }
+
+    }, true);
+
+
+    /* REPLACE SELECTED PHOTOGRAPH */
+
+    photoPicker.addEventListener("change", async () => {
+
+        const file = photoPicker.files[0];
+        const target = selectedPhoto;
+
+        if (!file || !target || !hasDemoAccess()) return;
+
+        uploading = true;
+
+        try {
+
+            const image = await uploadPhoto(file);
+
+
+            /* REPLACE HOMEPAGE OR CATEGORY PHOTO */
+
+            if (target.type === "site-photo") {
+
+                const next = {
+                    ...sitePhotos,
+                    [target.key]: image
+                };
+
+                if (!savePreview("site-photos", next)) return;
+
+            }
+
+
+            /* REPLACE PRODUCT PHOTO */
+
+            if (target.type === "product-photo") {
+
+                const next = products.map(product =>
+
+                    product.id === target.id
+
+                    ? {
+                        ...product,
+                        image
+                    }
+
+                    : product
+
+                );
+
+                if (!savePreview("catalogue", next)) return;
+
+            }
+
+            location.reload();
+
+        } catch (error) {
+
+            toast(error.message || "Photo could not be uploaded.");
+
+        } finally {
+
+            uploading = false;
+            selectedPhoto = null;
+            photoPicker.value = "";
+
+        }
+
+    });
+
+
+    /* SAVE EDITED NAME, PRICE OR BANNER */
+
+    $("#live-text-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (!selectedText || !hasDemoAccess()) return;
+
+        const target = selectedText;
+
+        let value = $("#live-edit-value").value.trim();
+
+        if (!value) {
+
+            toast("Please enter a value.");
+            return;
+
+        }
+
+
+        /* VALIDATE PRICE */
+
+        if (target.field === "price") {
+
+            value = Number(value);
+
+            if (!Number.isFinite(value) || value < 1) {
+
+                toast("Please enter a valid price.");
+                return;
+
+            }
+
+        }
+
+
+        /* SAVE PRODUCT NAME OR PRICE */
+
+        if (target.type === "product-text") {
+
+            const next = products.map(product =>
+
+                product.id === target.id
+
+                ? {
+                    ...product,
+                    [target.field]: value
+                }
+
+                : product
+
+            );
+
+            if (!savePreview("catalogue", next)) return;
+
+        }
+
+
+        /* SAVE ANNOUNCEMENT OR OFFER */
+
+        if (target.type === "banner") {
+
+            const next = {
+                ...bannerSettings,
+                [target.field]: value
+            };
+
+            if (!savePreview("banners", next)) return;
+
+        }
+
+        editorDialog.close();
+
+        location.reload();
+
+    });
+
+
+    /* CANCEL TEXT EDITING */
+
+    $("#live-edit-cancel").addEventListener("click", () => {
+
+        selectedText = null;
+
+        editorDialog.close();
+
+    });
+
+
+    /* SUPPORT NEWLY DISPLAYED PRODUCTS */
+
+    const observer = new MutationObserver(() => {
+
+        if (editing) refreshEditFocus();
+
+    });
+
+    observer.observe($("#main-content"), {
+        childList: true,
+        subtree: true
+    });
+
+
+    /* REMOVE EDIT MODE AFTER LOGOUT */
+
+    window.addEventListener("pageshow", () => {
+
+        if (!hasDemoAccess()) {
+
+            editing = false;
+
+            document.body.classList.remove(
+                "live-edit-mode",
+                "live-editor-ready"
+            );
+
+            toolbar.remove();
+
+            observer.disconnect();
+
+            refreshEditFocus();
+
+        }
+
+    });
+
+
+    /* INITIALIZE LIVE EDIT MODE */
+
+    applyLiveEditMode();
+
+} else if (!hasDemoAccess()) {
+
+    try {
+
+        sessionStorage.removeItem("iyara-live-edit");
+
+    } catch {}
+
+}
