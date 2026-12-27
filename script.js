@@ -1,612 +1,604 @@
 "use strict";
 
-/* WEBSITE PHOTOGRAPHS */
+/* =========================
+   BASIC SETTINGS
+========================= */
 
-window.IYARA_PHOTOS = {
-    hero: "",
-    earrings: "",
-    necklaces: "",
-    rings: "",
-    bracelets: "",
-    anklets: "",
-    collection: "",
-    gift: "",
-    offer: ""
-};
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
 
-/* SAMPLE PRODUCTS */
-
-const allowedCategories = [
-    "Earrings",
-    "Necklaces",
-    "Rings",
-    "Bracelets",
-    "Anklets"
-];
-
-window.IYARA_PRODUCTS = allowedCategories.flatMap((category, i) =>
-    [1, 2, 3, 4].map(n => ({
-        id: category.toLowerCase() + "-" + n,
-        category,
-        name: category + " " + String(n).padStart(2, "0"),
-        price: [999, 1299, 1499, 1799][n - 1] + i * 100,
-        image: "",
-        description: "Product description to be added.",
-        active: true
-    }))
-);
-
-const $ = (q, root = document) => root.querySelector(q);
-const $$ = (q, root = document) => [...root.querySelectorAll(q)];
+const main = $("#main-content");
 const params = new URLSearchParams(location.search);
 
-/* ALL WEBSITE PAGES */
+const categories = [
+    "Earrings",
+    "Pendant Necklaces",
+    "Pendant Sets",
+    "Bracelets",
+    "Watches"
+];
 
-const routes = {
-    about: {
-        title: "About",
-        heading: "About IYARA",
-        template: "about",
-        subtitle: "Timeless pieces. Forever yours.",
-        crumb: "About"
-    },
-    account: {
-        title: "My Account",
-        heading: "My Account",
-        template: "account",
-        subtitle: "Welcome to IYARA.",
-        crumb: "My Account"
-    },
-    admin: {
-        title: "Admin Dashboard",
-        heading: "Admin Dashboard",
-        template: "admin",
-        subtitle: "Store management design preview"
-    },
-    cart: {
-        title: "Shopping Bag",
-        heading: "Your Shopping Bag",
-        template: "cart",
-        crumb: "Shopping Bag"
-    },
-    checkout: {
-        title: "Checkout",
-        heading: "Checkout",
-        template: "checkout",
-        crumb: "Checkout"
-    },
-    contact: {
-        title: "Contact",
-        heading: "Contact Us",
-        template: "contact",
-        subtitle: "We are here to help.",
-        crumb: "Contact"
-    },
-    faq: {
-        title: "Frequently Asked Questions",
-        heading: "Frequently Asked Questions",
-        template: "policy",
-        crumb: "Frequently Asked Questions"
-    },
-    journal: {
-        title: "Journal",
-        heading: "The IYARA Journal",
-        template: "journal",
-        crumb: "Journal"
-    },
-    privacy: {
-        title: "Privacy Policy",
-        heading: "Privacy Policy",
-        template: "policy",
-        crumb: "Privacy Policy"
-    },
-    product: {
-        title: "Jewellery",
-        heading: "The IYARA Collection",
-        template: "product",
-        crumb: "Product"
-    },
-    returns: {
-        title: "Returns & Exchanges",
-        heading: "Returns & Exchanges",
-        template: "policy",
-        crumb: "Returns & Exchanges"
-    },
-    search: {
-        title: "Search",
-        heading: "Find Your Favourite",
-        template: "search",
-        crumb: "Search"
-    },
-    shipping: {
-        title: "Shipping Policy",
-        heading: "Shipping Policy",
-        template: "policy",
-        crumb: "Shipping Policy"
-    },
-    terms: {
-        title: "Terms & Conditions",
-        heading: "Terms & Conditions",
-        template: "policy",
-        crumb: "Terms & Conditions"
-    },
-    "track-order": {
-        title: "Track Order",
-        heading: "Track Order",
-        template: "track-order",
-        crumb: "Track Order"
-    },
-    wishlist: {
-        title: "Wishlist",
-        heading: "Your Wishlist",
-        template: "wishlist",
-        subtitle: "Pieces you love, saved for later.",
-        crumb: "Wishlist"
-    }
+const slug = name => name.toLowerCase().replace(/\s+/g, "-");
+
+const oldRoutes = {
+    necklaces: "pendant-necklaces",
+    rings: "pendant-sets",
+    anklets: "watches"
 };
 
-/* JEWELLERY CATEGORY PAGES */
+const requestedPage = params.get("page") || "home";
+const page = oldRoutes[requestedPage] || requestedPage;
 
-["All Jewellery", ...allowedCategories].forEach(category => {
+const DEFAULT_ANNOUNCEMENT =
+    "✦ Free Shipping on Orders Above ₹999 ✦";
 
-    const key = category === "All Jewellery"
-        ? "shop"
-        : category.toLowerCase();
-
-    routes[key] = {
-        title: category,
-        heading: category,
-        template: "catalogue",
-        subtitle: "Timeless pieces. Forever yours.",
-        crumb: category,
-        category
-    };
-
-});
+const DEFAULT_OFFER =
+    "Get 10% OFF on your first order";
 
 
-/* DEMO ADMIN LOGIN */
+/* =========================
+   LOADING SCREEN
+========================= */
 
-/* Public testing credentials only.
-   Do not put real passwords in this file. */
+try {
 
-const DEMO_OWNER = "demo-owner";
-const DEMO_PASSWORD = "DemoOnly123!";
+    const seen = sessionStorage.getItem("iyara-luxe-intro");
 
-function hasDemoAccess() {
-    try {
-        return sessionStorage.getItem("iyara-demo-admin") === "yes";
-    } catch {
-        return false;
-    }
-}
+    if (seen ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
-let requested = params.get("page") || "home";
+        $("#loader").remove();
 
-if (requested === "admin" && !hasDemoAccess()) {
-    requested = "account";
-    history.replaceState(null, "", "index.html?page=account");
-}
+    } else {
 
+        sessionStorage.setItem("iyara-luxe-intro", "seen");
 
-/* LOAD SELECTED PAGE */
+        setTimeout(() => {
 
-const route = Object.hasOwn(routes, requested)
-    ? routes[requested]
-    : null;
+            $("#loader")?.classList.add("finished");
 
-const page = route ? route.template : "home";
+            setTimeout(() => $("#loader")?.remove(), 450);
 
-document.body.dataset.page = page;
-
-if (route?.category) {
-    document.body.dataset.category = route.category;
-}
-
-if (route) {
-
-    const main = $("#main-content");
-    const header = $("#view-header").content.cloneNode(true);
-    const content = $("#view-" + route.template).content.cloneNode(true);
-
-    main.replaceChildren(header, content);
-
-    document.title = route.title + " | IYARA Jewels";
-
-    $("#view-title").textContent = route.heading;
-
-    $("#view-subtitle").textContent = route.subtitle || "";
-    $("#view-subtitle").hidden = !route.subtitle;
-
-    $("#view-breadcrumb").hidden = !route.crumb;
-    $("#view-crumb").textContent = route.crumb || "";
-
-    if (page === "catalogue") {
-
-        $("#catalogue-title").textContent = route.heading;
-
-        $$(".filter-link").forEach(link => {
-
-            const active =
-                new URL(link.href).searchParams.get("page") === requested;
-
-            link.classList.toggle("selected", active);
-
-            if (active) {
-                link.setAttribute("aria-current", "page");
-            }
-
-        });
+        }, 1300);
 
     }
 
-    if (page === "policy") {
+} catch {
 
-        $("#policy-title").textContent = route.heading;
-
-        $("#policy-text").textContent =
-            "The final IYARA " +
-            route.heading.toLowerCase() +
-            " will be added before the store launches.";
-
-    }
-
-    if (page === "admin") {
-        $("#newsletter-section").hidden = true;
-    }
+    setTimeout(() => $("#loader")?.remove(), 1700);
 
 }
 
-
-/* ACTIVE NAVIGATION */
-
-const activeNav = ["catalogue", "product", "search"].includes(page)
-    ? "shop"
-    : ["about", "journal", "contact"].includes(requested)
-        ? requested
-        : !route ? "home" : "";
-
-$$(".navigation > a, .dropdown > a").forEach(link => {
-
-    const target = new URL(link.href).searchParams.get("page") || "home";
-
-    if (target === activeNav) {
-        link.setAttribute("aria-current", "page");
-    }
-
-});
+$("#year").textContent = new Date().getFullYear();
 
 
-/* BROWSER STORAGE */
+/* =========================
+   WEBSITE ICONS
+========================= */
 
-const storage = {
+const icons = {
 
-    read(key, fallback) {
+    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 
-        try {
-            const value = JSON.parse(localStorage.getItem("iyara-v3-" + key));
-            return value ?? fallback;
-        } catch {
-            return fallback;
-        }
+    chevron: '<path d="m6 9 6 6 6-6"/>',
 
-    },
+    search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
 
-    write(key, value) {
+    heart: '<path d="M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z"/>',
 
-        try {
-            localStorage.setItem(
-                "iyara-v3-" + key,
-                JSON.stringify(value)
-            );
-            return true;
-        } catch {
-            return false;
-        }
+    user: '<circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-7 18-7 18 0v2Z"/>',
 
-    }
+    bag: '<path d="M5 7h14l2 15H3Z"/><path d="M9 9V5a3 3 0 0 1 6 0v4"/>',
+
+    truck: '<path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',
+
+    shield: '<path d="m12 2 9 4v6c0 5-6 9-9 10-3-1-9-5-9-10V6Z"/><path d="m8 12 3 3 5-6"/>',
+
+    gift: '<rect x="3" y="8" width="18" height="14" rx="1"/><path d="M2 8h20M12 8v14M12 8C0 8 4-3 12 8c8-11 12 0 0 0"/>',
+
+    return: '<path d="M4 9a9 9 0 1 1 1 11M4 2v7h7"/>',
+
+    diamond: '<path d="m2 9 5-6h10l5 6-10 13Z M2 9h20M7 3l5 19 5-19"/>',
+
+    sparkle: '<path d="M12 1c0 7 4 11 11 11-7 0-11 4-11 11 0-7-4-11-11-11C8 12 12 8 12 1Z"/>',
+
+    mail: '<rect x="2" y="4" width="20" height="16" rx="1"/><path d="m2 4 10 9L22 4"/>'
 
 };
 
-let products = storage.read("catalogue", window.IYARA_PRODUCTS);
-let cart = storage.read("cart", []);
-let wishlist = storage.read("wishlist", []);
+function icon(name) {
 
-if (!Array.isArray(products)) products = window.IYARA_PRODUCTS;
-if (!Array.isArray(cart)) cart = [];
-if (!Array.isArray(wishlist)) wishlist = [];
+    return `
+        <svg class="icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
 
-cart = cart.filter(row =>
-    products.some(p => p.id === row.id && p.active) &&
-    Number.isInteger(row.qty) &&
-    row.qty > 0 &&
-    row.qty <= 99
-);
+            ${icons[name] || ""}
 
-wishlist = wishlist.filter(id =>
-    products.some(p => p.id === id && p.active)
-);
+        </svg>
+    `;
 
-const rupees = value =>
-    "₹" + Number(value).toLocaleString("en-IN", {
-        maximumFractionDigits: 2
+}
+
+function renderIcons() {
+
+    $$("[data-icon]").forEach(element => {
+        element.innerHTML = icon(element.dataset.icon);
     });
 
-const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, ch => ({
+}
+
+
+/* =========================
+   NAVIGATION
+========================= */
+
+$("#menu-button").onclick = () => {
+
+    const opened = $("#navigation").classList.toggle("open");
+
+    $("#menu-button").setAttribute("aria-expanded", opened);
+
+};
+
+$("#shop-button").onclick = () => {
+
+    const opened = $(".dropdown").classList.toggle("open");
+
+    $("#shop-button").setAttribute("aria-expanded", opened);
+
+};
+
+
+/* =========================
+   HELPER FUNCTIONS
+========================= */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-    })[ch]);
 
-const find = id => products.find(p => p.id === id && p.active);
-
-
-/* WISHLIST ICON */
-
-const heart = `
-    <svg class="icon" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="1.65"
-        stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true">
-        <path d="M20.8 8.5c0 4.2-8.8 10-8.8 10S3.2 12.7 3.2 8.5c0-5 5.9-6.5 8.8-2 2.9-4.5 8.8-3 8.8 2Z"/>
-    </svg>
-`;
-
-
-/* NOTIFICATIONS */
-
-let toastTimeout;
-
-function toast(message) {
-
-    const el = $("#toast");
-
-    if (!el) return;
-
-    el.textContent = message;
-    el.classList.add("show");
-
-    clearTimeout(toastTimeout);
-
-    toastTimeout = setTimeout(() => {
-        el.classList.remove("show");
-    }, 2800);
+    })[char]);
 
 }
 
+const e = escapeHTML;
 
-/* PHOTO MANAGEMENT */
+function money(value) {
 
-function safeImage(source) {
+    return "₹" + Number(value).toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    });
 
-    if (!source || typeof source !== "string") return "";
+}
 
-    if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(source)) {
-        return source;
+function safeImage(value) {
+
+    if (!value) return "";
+
+    if (/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value)) {
+        return value;
     }
 
     try {
 
-        const url = new URL(source, location.href);
+        const url = new URL(value, location.href);
 
-        if (!["http:", "https:", "file:"].includes(url.protocol)) {
-            return "";
+        if (["http:", "https:"].includes(url.protocol)) {
+            return url.href;
         }
 
-        if (url.protocol === "file:" && location.protocol !== "file:") {
-            return "";
+        if (url.protocol === "file:" &&
+            location.protocol === "file:") {
+            return url.href;
         }
 
-        return url.href;
+    } catch {}
+
+    return "";
+
+}
+
+let toastTimer;
+
+function toast(message) {
+
+    $("#toast").textContent = message;
+    $("#toast").classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        $("#toast").classList.remove("show");
+    }, 3000);
+
+}
+
+
+/* =========================
+   LOCAL STORAGE
+========================= */
+
+function read(key, fallback) {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem("iyara-v3-" + key)
+        ) ?? fallback;
 
     } catch {
-        return "";
+
+        return fallback;
+
     }
 
 }
 
-function fillPhoto(element, source, alt) {
+function save(key, value) {
 
-    const url = safeImage(source);
+    try {
 
-    if (!url || !element) return;
+        localStorage.setItem(
+            "iyara-v3-" + key,
+            JSON.stringify(value)
+        );
 
-    const image = new Image();
+        return true;
 
-    image.alt = alt;
-    image.loading = "lazy";
+    } catch {
 
-    image.addEventListener("load", () => {
-        element.classList.add("has-photo");
-    });
+        toast("Browser storage is full or unavailable.");
 
-    image.addEventListener("error", () => {
-        image.remove();
-    });
+        return false;
 
-    image.src = url;
-    element.append(image);
+    }
 
 }
 
-const sitePhotos = storage.read("site-photos", {});
-const bannerSettings = storage.read("banners", {});
+function getSession(key) {
 
-$$("[data-photo]").forEach(element => {
+    try {
+        return sessionStorage.getItem(key);
+    } catch {
+        return null;
+    }
 
-    const key = element.dataset.photo;
+}
 
-    fillPhoto(
-        element,
-        sitePhotos[key] || window.IYARA_PHOTOS[key],
-        element.textContent.trim()
-    );
+function setSession(key, value) {
+
+    try {
+
+        if (value === null) {
+            sessionStorage.removeItem(key);
+        } else {
+            sessionStorage.setItem(key, value);
+        }
+
+        return true;
+
+    } catch {
+        return false;
+    }
+
+}
+
+
+/* =========================
+   WEBSITE PHOTOS
+========================= */
+
+const defaultPhotos = {
+
+    hero: "images/hero.webp",
+    earrings: "",
+    "pendant-necklaces": "",
+    "pendant-sets": "",
+    bracelets: "",
+    watches: "",
+    collection: "",
+    gift: "",
+    offer: ""
+
+};
+
+let sitePhotos = read("site-photos", {});
+let banners = read("banners", {});
+
+if (!sitePhotos || typeof sitePhotos !== "object") {
+    sitePhotos = {};
+}
+
+if (!banners || typeof banners !== "object") {
+    banners = {};
+}
+
+/* Preserve any previously uploaded necklace photo */
+
+if (!sitePhotos["pendant-necklaces"] && sitePhotos.necklaces) {
+    sitePhotos["pendant-necklaces"] = sitePhotos.necklaces;
+}
+
+
+/* =========================
+   SAMPLE PRODUCT CATALOGUE
+========================= */
+
+const defaultProducts = categories.flatMap((category, index) =>
+
+    [1, 2, 3, 4].map(number => ({
+
+        id: slug(category) + "-" + number,
+
+        name: category + " " + String(number).padStart(2, "0"),
+
+        category,
+
+        price: [999, 1299, 1499, 1799][number - 1] + index * 100,
+
+        stock: 10,
+
+        image: "",
+
+        description: "Product details to be added.",
+
+        active: true
+
+    }))
+
+);
+
+let products = read("catalogue", defaultProducts);
+let cart = read("cart", []);
+let wishlist = read("wishlist", []);
+
+if (!Array.isArray(products)) products = defaultProducts;
+if (!Array.isArray(cart)) cart = [];
+if (!Array.isArray(wishlist)) wishlist = [];
+
+products = products.filter(product => product && product.id);
+
+
+/* =========================
+   UPDATE OLD CATEGORIES
+========================= */
+
+products = products.map(product => {
+
+    if (product.category === "Necklaces") {
+
+        return {
+            ...product,
+            category: "Pendant Necklaces"
+        };
+
+    }
+
+    if (["Rings", "Anklets"].includes(product.category)) {
+
+        return {
+            ...product,
+            active: false
+        };
+
+    }
+
+    return product;
 
 });
 
-if (bannerSettings.announcement) {
-    $(".announcement-main").textContent = bannerSettings.announcement;
+
+/* Add placeholders for the new categories */
+
+["Pendant Sets", "Watches"].forEach(category => {
+
+    if (!products.some(product => product.category === category)) {
+
+        products.push(
+            ...defaultProducts.filter(product =>
+                product.category === category
+            )
+        );
+
+    }
+
+});
+
+const activeProducts = () => products.filter(product =>
+
+    product.active !== false &&
+    categories.includes(product.category)
+
+);
+
+const findProduct = id => activeProducts().find(product => product.id === id);
+
+cart = cart.filter(item =>
+
+    item &&
+    findProduct(item.id) &&
+    Number.isInteger(item.qty) &&
+    item.qty > 0 &&
+    item.qty <= 99
+
+);
+
+wishlist = wishlist.filter(id => findProduct(id));
+
+
+/* =========================
+   PHOTO DISPLAY
+========================= */
+
+function fillPhoto(element, source, label) {
+
+    element.replaceChildren();
+
+    const url = safeImage(source);
+
+    const placeholder = () => {
+
+        const span = document.createElement("span");
+        span.textContent = label;
+
+        element.replaceChildren(span);
+
+    };
+
+    if (!url) {
+
+        placeholder();
+
+        return;
+
+    }
+
+    const img = document.createElement("img");
+
+    img.alt = label;
+
+    img.loading = element.dataset.photo === "hero"
+        ? "eager"
+        : "lazy";
+
+    img.onerror = placeholder;
+
+    img.src = url;
+
+    element.append(img);
+
 }
 
-if (bannerSettings.offer && $(".offer-copy p")) {
-    $(".offer-copy p").textContent = bannerSettings.offer;
+function renderPhotos() {
+
+    $$("[data-photo]").forEach(element => {
+
+        const key = element.dataset.photo;
+
+        const label = key === "hero"
+            ? "Campaign photograph"
+            : key.replace(/-/g, " ") + " photograph";
+
+        fillPhoto(
+            element,
+            sitePhotos[key] || defaultPhotos[key],
+            label
+        );
+
+    });
+
+    $$("[data-product-photo]").forEach(element => {
+
+        const product = products.find(item =>
+            item.id === element.dataset.productPhoto
+        );
+
+        if (product) {
+
+            fillPhoto(element, product.image, product.name);
+
+        }
+
+    });
+
 }
 
-function productPhoto(p, className = "") {
+function renderBanners() {
+
+    $("#announcement-text").textContent =
+        banners.announcement || DEFAULT_ANNOUNCEMENT;
+
+    if ($("#offer-text")) {
+
+        $("#offer-text").textContent =
+            banners.offer || DEFAULT_OFFER;
+
+    }
+
+}
+
+
+/* =========================
+   PRODUCT CARDS
+========================= */
+
+function productPhoto(product) {
 
     return `
-        <div class="photo-slot ${className}"
-             data-product-photo="${escapeHTML(p.id)}">
-            <span>Product photo</span>
+        <div class="photo-slot"
+             data-product-photo="${e(product.id)}">
+            <span>Product photograph</span>
         </div>
     `;
 
 }
 
-function applyProductPhotos(root = document) {
+function productCard(product) {
 
-    $$("[data-product-photo]", root).forEach(element => {
+    const selected = wishlist.includes(product.id);
+    const soldOut = Number(product.stock) === 0;
 
-        const p = find(element.dataset.productPhoto);
-
-        if (p) {
-            fillPhoto(element, p.image, p.name);
-        }
-
-    });
-
-}
-
-
-/* CART MANAGEMENT */
-
-function updateCartCount() {
-
-    $("#cart-count").textContent = cart.reduce(
-        (sum, item) => sum + item.qty, 0
-    );
-
-}
-
-function save() {
-
-    storage.write("cart", cart);
-    storage.write("wishlist", wishlist);
-    updateCartCount();
-
-}
-
-function addCart(id) {
-
-    const p = find(id);
-
-    if (!p) return;
-
-    const row = cart.find(item => item.id === id);
-
-    if (row) {
-        row.qty = Math.min(99, row.qty + 1);
-    } else {
-        cart.push({id, qty: 1});
-    }
-
-    save();
-    toast("Added to your bag ♡");
-
-}
-
-
-/* WISHLIST MANAGEMENT */
-
-function toggleWish(id) {
-
-    if (!find(id)) return;
-
-    const selected = wishlist.includes(id);
-
-    wishlist = selected
-        ? wishlist.filter(x => x !== id)
-        : [...wishlist, id];
-
-    save();
-
-    toast(selected
-        ? "Removed from wishlist"
-        : "Saved to your wishlist ♡");
-
-    if (page === "wishlist") {
-
-        loadGrid();
-
-    } else {
-
-        $$("[data-wish]")
-            .filter(el => el.dataset.wish === id)
-            .forEach(el => {
-                el.classList.toggle("saved", !selected);
-                el.setAttribute("aria-pressed", String(!selected));
-            });
-
-    }
-
-}
-
-function total() {
-
-    return cart.reduce(
-        (sum, row) => sum + (find(row.id)?.price ?? 0) * row.qty,
-        0
-    );
-
-}
-
-
-/* PRODUCT CARDS */
-
-function productCard(p) {
-
-    const wish = wishlist.includes(p.id);
+    const url =
+        "?page=product&id=" + encodeURIComponent(product.id);
 
     return `
         <article class="product-card">
 
-            <div class="product-card-top">
+            <a href="${url}">
+                ${productPhoto(product)}
+            </a>
 
-                <a href="index.html?page=product&id=${encodeURIComponent(p.id)}"
-                   aria-label="${escapeHTML(p.name)}">
+            <button class="wish-button ${selected ? "selected" : ""}"
+                    data-action="wishlist"
+                    data-id="${e(product.id)}"
+                    aria-label="Toggle wishlist"
+                    aria-pressed="${selected}">
 
-                    ${productPhoto(p, "product-photo")}
+                ${icon("heart")}
 
-                </a>
-
-                <button type="button"
-                    class="wish-button ${wish ? "saved" : ""}"
-                    data-wish="${escapeHTML(p.id)}"
-                    aria-label="Save ${escapeHTML(p.name)} to wishlist"
-                    aria-pressed="${wish}">
-
-                    ${heart}
-
-                </button>
-
-            </div>
+            </button>
 
             <div class="product-info">
 
-                <h3>
-                    <a href="index.html?page=product&id=${encodeURIComponent(p.id)}">
-                        ${escapeHTML(p.name)}
+                <p class="product-category">
+                    ${e(product.category)}
+                </p>
+
+                <h3 data-edit="name" data-id="${e(product.id)}">
+
+                    <a href="${url}">
+                        ${e(product.name)}
                     </a>
+
                 </h3>
 
-                <p>${rupees(p.price)}</p>
+                <p class="price"
+                   data-edit="price"
+                   data-id="${e(product.id)}">
 
-                <button type="button" class="button outline"
-                    data-add="${escapeHTML(p.id)}">
-                    Add to Bag
+                    ${money(product.price)}
+
+                </p>
+
+                <button class="button"
+                        data-action="add-cart"
+                        data-id="${e(product.id)}"
+                        ${soldOut ? "disabled" : ""}>
+
+                    ${soldOut ? "Sold Out" : "Add to Bag"}
+
                 </button>
 
             </div>
@@ -616,638 +608,921 @@ function productCard(p) {
 
 }
 
+function renderGrid(selector, items) {
 
-/* CATEGORY FILTERS AND SEARCH */
-
-function loadGrid() {
-
-    const grid = $("#product-grid");
+    const grid = $(selector);
 
     if (!grid) return;
 
-    let list = products.filter(p => p.active);
+    grid.innerHTML = items.length
 
-    if (
-        page === "catalogue" &&
-        document.body.dataset.category !== "All Jewellery"
-    ) {
-        list = list.filter(p =>
-            p.category === document.body.dataset.category
-        );
-    }
-
-    if (page === "wishlist") {
-        list = list.filter(p => wishlist.includes(p.id));
-    }
-
-    if (page === "search") {
-
-        const q = ($("#search-query")?.value || "")
-            .trim()
-            .toLowerCase();
-
-        if (q) {
-            list = list.filter(p =>
-                (p.name + " " + p.category).toLowerCase().includes(q)
-            );
-        }
-
-    }
-
-    const sort = $("#sort")?.value;
-
-    if (sort === "low") {
-        list.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "high") {
-        list.sort((a, b) => b.price - a.price);
-    }
-
-    if (sort === "name") {
-        list.sort((a, b) => a.name.localeCompare(b.name));
-    }
-
-    if ($("#result-count")) {
-        $("#result-count").textContent =
-            list.length + (list.length === 1 ? " piece" : " pieces");
-    }
-
-    grid.innerHTML = list.length
-
-        ? list.map(productCard).join("")
+        ? items.map(productCard).join("")
 
         : `
             <div class="empty-state">
-                <h2>${page === "wishlist" ? "Your wishlist is empty" : "No pieces found"}</h2>
-                <p>Explore the collection to find something beautiful.</p>
-                <a class="button" href="index.html?page=shop">Explore Collection →</a>
+
+                <h2>No products found</h2>
+
+                <a href="?page=shop" class="button">
+                    Browse Collection
+                </a>
+
             </div>
         `;
 
-    applyProductPhotos(grid);
+    renderPhotos();
 
 }
 
 
-/* PRODUCT DETAILS */
+/* =========================
+   PAGE HEADER
+========================= */
 
-function renderDetail() {
+function pageHeader(title, subtitle = "") {
 
-    const p = find(params.get("id"));
-    const target = $("#product-detail");
+    return `
+        <section class="page-banner">
 
-    if (!target) return;
+            <h1>${e(title)}</h1>
+            <p>${e(subtitle)}</p>
 
-    if (!p) {
+        </section>
 
-        target.innerHTML = `
-            <div class="empty-state">
-                <h2>Product not found</h2>
-                <a class="button" href="index.html?page=shop">Browse Jewellery</a>
+        <div class="breadcrumb">
+
+            <a href="index.html">Home</a>
+
+            &nbsp; › &nbsp; ${e(title)}
+
+        </div>
+    `;
+
+}
+
+
+/* =========================
+   HOMEPAGE
+========================= */
+
+function renderHome() {
+
+    main.replaceChildren(
+        $("#home-template").content.cloneNode(true)
+    );
+
+    $("#categories").innerHTML = categories.map(category => `
+
+        <a class="category" href="?page=${slug(category)}">
+
+            <div class="photo-slot" data-photo="${slug(category)}">
+
+                <span>${e(category)} photograph</span>
+
             </div>
-        `;
+
+            <span>${e(category)} →</span>
+
+        </a>
+
+    `).join("");
+
+    const items = activeProducts();
+
+    renderGrid("#new-arrivals", items.slice(-4).reverse());
+    renderGrid("#featured", items.slice(0, 4));
+
+}
+
+
+/* =========================
+   SHOP AND CATEGORY PAGES
+========================= */
+
+function renderShop(category = "") {
+
+    const title = category || "All Jewellery";
+
+    const items = activeProducts().filter(product =>
+        !category || product.category === category
+    );
+
+    main.innerHTML = `
+
+        ${pageHeader(title, "Discover your everyday luxury.")}
+
+        <section class="page-section catalogue-layout">
+
+            <aside class="sidebar">
+
+                <h3>Categories</h3>
+
+                <a href="?page=shop"
+                   class="${!category ? "active" : ""}">
+
+                    All Jewellery
+
+                </a>
+
+                ${categories.map(item => `
+
+                    <a href="?page=${slug(item)}"
+                       class="${item === category ? "active" : ""}">
+
+                        ${e(item)}
+
+                    </a>
+
+                `).join("")}
+
+            </aside>
+
+            <div>
+
+                <div class="catalogue-toolbar">
+
+                    <span>${items.length} Products</span>
+
+                    <select id="sort-products" aria-label="Sort products">
+
+                        <option value="default">Featured</option>
+
+                        <option value="low">Price: Low to High</option>
+
+                        <option value="high">Price: High to Low</option>
+
+                        <option value="new">Newest</option>
+
+                    </select>
+
+                </div>
+
+                <div class="product-grid" id="catalogue-grid"></div>
+
+            </div>
+
+        </section>
+
+    `;
+
+    renderGrid("#catalogue-grid", items);
+
+    $("#sort-products").onchange = event => {
+
+        const sorted = [...items];
+
+        if (event.target.value === "low") {
+            sorted.sort((a, b) => a.price - b.price);
+        }
+
+        if (event.target.value === "high") {
+            sorted.sort((a, b) => b.price - a.price);
+        }
+
+        if (event.target.value === "new") {
+            sorted.reverse();
+        }
+
+        renderGrid("#catalogue-grid", sorted);
+
+    };
+
+}
+
+
+/* =========================
+   PRODUCT DETAILS
+========================= */
+
+function renderProduct() {
+
+    const product = findProduct(params.get("id"));
+
+    if (!product) {
+
+        renderEmpty("Product unavailable");
 
         return;
 
     }
 
-    document.title = p.name + " | IYARA Jewels";
+    main.innerHTML = `
 
-    const wish = wishlist.includes(p.id);
+        ${pageHeader(product.category)}
 
-    target.innerHTML = `
+        <section class="page-section product-detail">
 
-        ${productPhoto(p, "detail-photo")}
+            ${productPhoto(product)}
 
-        <div class="detail-info">
+            <div>
 
-            <p class="eyebrow">
-                <a href="index.html?page=${encodeURIComponent(p.category.toLowerCase())}">
-                    ${escapeHTML(p.category)}
-                </a>
-            </p>
+                <p class="eyebrow">IYARA LUXE COLLECTION</p>
 
-            <h1>${escapeHTML(p.name)}</h1>
+                <h2 data-edit="name" data-id="${e(product.id)}">
 
-            <p class="detail-price">${rupees(p.price)}</p>
+                    ${e(product.name)}
 
-            <p>${escapeHTML(p.description || "Product details to be added.")}</p>
+                </h2>
 
-            <p class="muted">Sample product for design preview.</p>
+                <p class="price"
+                   data-edit="price"
+                   data-id="${e(product.id)}">
 
-            <div class="detail-actions">
+                    ${money(product.price)}
 
-                <button type="button" class="button"
-                    data-add="${escapeHTML(p.id)}">
-                    Add to Bag →
-                </button>
+                </p>
 
-                <button type="button"
-                    class="button outline ${wish ? "saved" : ""}"
-                    data-wish="${escapeHTML(p.id)}"
-                    aria-pressed="${wish}">
-                    ${heart} Wishlist
-                </button>
+                <p>${e(product.description)}</p>
+
+                <p class="muted">
+
+                    ${Number(product.stock) === 0
+                        ? "Currently out of stock"
+                        : "Available in the collection"}
+
+                </p>
+
+                <div class="detail-actions">
+
+                    <button class="button"
+                            data-action="add-cart"
+                            data-id="${e(product.id)}"
+                            ${Number(product.stock) === 0 ? "disabled" : ""}>
+
+                        Add to Bag
+
+                    </button>
+
+                    <button class="button outline"
+                            data-action="wishlist"
+                            data-id="${e(product.id)}">
+
+                        ${wishlist.includes(product.id)
+                            ? "Remove from Wishlist"
+                            : "Add to Wishlist"}
+
+                    </button>
+
+                </div>
+
+                <hr style="border:0;border-top:1px solid var(--border)">
+
+                <p style="margin-top:20px">
+
+                    Carefully packaged with love.
+
+                </p>
+
+                <p class="muted">
+
+                    Jewellery care and material details will be added
+                    with the actual product.
+
+                </p>
 
             </div>
 
-        </div>
+        </section>
+
+        <section class="products-section">
+
+            <h2 class="section-title">You May Also Like</h2>
+
+            <div id="related-products" class="product-grid"></div>
+
+        </section>
 
     `;
 
-    applyProductPhotos(target);
+    renderGrid(
+        "#related-products",
+        activeProducts().filter(item =>
+            item.category === product.category &&
+            item.id !== product.id
+        ).slice(0, 4)
+    );
 
 }
 
 
-/* SHOPPING BAG */
+/* =========================
+   SHOPPING BAG
+========================= */
+
+function updateCartCount() {
+
+    $("#cart-count").textContent = cart.reduce(
+        (total, item) => total + item.qty,
+        0
+    );
+
+}
+
+function stockLimit(product) {
+
+    return product.stock == null
+        ? 99
+        : Math.max(0, Math.min(99, Number(product.stock) || 0));
+
+}
+
+function addCart(id) {
+
+    const product = findProduct(id);
+
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === id);
+
+    if ((existing?.qty || 0) >= stockLimit(product)) {
+
+        toast("No more stock available in this preview.");
+
+        return;
+
+    }
+
+    const next = existing
+
+        ? cart.map(item =>
+            item.id === id
+                ? {...item, qty: item.qty + 1}
+                : item
+        )
+
+        : [...cart, {id, qty: 1}];
+
+    if (save("cart", next)) {
+
+        cart = next;
+        updateCartCount();
+
+        toast("Added to your bag ♡");
+
+    }
+
+}
+
+function changeQuantity(id, amount) {
+
+    const product = findProduct(id);
+
+    if (!product) return;
+
+    const next = cart.map(item => {
+
+        if (item.id !== id) return item;
+
+        return {
+            ...item,
+            qty: Math.min(stockLimit(product), item.qty + amount)
+        };
+
+    }).filter(item => item.qty > 0);
+
+    if (save("cart", next)) {
+
+        cart = next;
+        renderCurrentPage();
+
+    }
+
+}
+
+function subtotal() {
+
+    return cart.reduce((total, item) => {
+
+        const product = findProduct(item.id);
+
+        return total + (
+            product ? Number(product.price) * item.qty : 0
+        );
+
+    }, 0);
+
+}
 
 function renderCart() {
 
-    const target = $("#cart-items");
+    const total = subtotal();
 
-    if (!target) return;
+    main.innerHTML = `
 
-    if (cart.length) {
+        ${pageHeader("Shopping Bag", "A little luxury, just for you.")}
 
-        target.innerHTML = cart.map(row => {
+        <section class="page-section">
 
-            const p = find(row.id);
+            ${cart.length ? `
 
-            return `
-                <article class="cart-row">
+                <div class="cart-layout">
 
-                    ${productPhoto(p, "cart-photo")}
+                    <div class="panel">
 
-                    <div>
+                        <h2>Your Items</h2>
 
-                        <h3>
-                            <a href="index.html?page=product&id=${encodeURIComponent(p.id)}">
-                                ${escapeHTML(p.name)}
-                            </a>
-                        </h3>
+                        ${cart.map(item => {
 
-                        <p>${rupees(p.price)}</p>
+                            const product = findProduct(item.id);
 
-                        <div class="quantity">
+                            if (!product) return "";
 
-                            <button type="button" data-qty="-1"
-                                data-id="${escapeHTML(p.id)}"
-                                aria-label="Decrease quantity">−</button>
+                            return `
 
-                            <span>${row.qty}</span>
+                                <div class="cart-row">
 
-                            <button type="button" data-qty="1"
-                                data-id="${escapeHTML(p.id)}"
-                                aria-label="Increase quantity">+</button>
+                                    ${productPhoto(product)}
 
-                        </div>
+                                    <div>
 
-                        <button type="button" class="text-link"
-                            data-remove="${escapeHTML(p.id)}">Remove</button>
+                                        <a href="?page=product&id=${encodeURIComponent(product.id)}">
+
+                                            <h3>${e(product.name)}</h3>
+
+                                        </a>
+
+                                        <p>${money(product.price)}</p>
+
+                                        <div class="quantity">
+
+                                            <button data-action="minus"
+                                                    data-id="${e(product.id)}"
+                                                    aria-label="Decrease quantity">
+
+                                                −
+
+                                            </button>
+
+                                            <span>${item.qty}</span>
+
+                                            <button data-action="plus"
+                                                    data-id="${e(product.id)}"
+                                                    aria-label="Increase quantity">
+
+                                                +
+
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div>
+
+                                        <p>${money(product.price * item.qty)}</p>
+
+                                        <button class="text-button"
+                                                data-action="remove-cart"
+                                                data-id="${e(product.id)}">
+
+                                            Remove
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            `;
+
+                        }).join("")}
 
                     </div>
 
-                    <strong>${rupees(p.price * row.qty)}</strong>
+                    <div class="panel cart-summary">
 
-                </article>
-            `;
+                        <h2>Order Summary</h2>
 
-        }).join("");
+                        <div class="summary-row">
 
-    } else {
+                            <span>Subtotal</span>
+                            <span>${money(total)}</span>
 
-        target.innerHTML = `
-            <div class="empty-state">
-                <h2>Your bag is empty</h2>
-                <p>Discover a piece to treasure.</p>
-                <a href="index.html?page=shop" class="button">Shop Now →</a>
-            </div>
-        `;
+                        </div>
 
-    }
+                        <div class="summary-row">
 
-    $("#cart-total").textContent = rupees(total());
-    $("#cart-checkout").hidden = !cart.length;
+                            <span>Shipping</span>
 
-    applyProductPhotos(target);
+                            <span>
+                                ${total > 999 ? "Free" : "To be calculated"}
+                            </span>
 
-}
+                        </div>
 
+                        <div class="summary-row">
 
-/* CHECKOUT */
+                            <strong>Subtotal payable</strong>
+                            <strong>${money(total)}</strong>
 
-function renderCheckout() {
+                        </div>
 
-    $("#checkout-items").innerHTML = cart.length
+                        <a href="?page=checkout" class="button full">
 
-        ? cart.map(row => {
+                            Proceed to Checkout
 
-            const p = find(row.id);
+                        </a>
 
-            return `
-                <div class="checkout-row">
-                    <span>${escapeHTML(p.name)} × ${row.qty}</span>
-                    <strong>${rupees(p.price * row.qty)}</strong>
+                    </div>
+
                 </div>
-            `;
 
-        }).join("")
+            ` : `
 
-        : "<p>Your bag is empty.</p>";
+                <div class="empty-state">
 
-    $("#cart-total").textContent = rupees(total());
+                    <h2>Your bag is empty</h2>
 
-    $("#checkout-form button[type=submit]").disabled = !cart.length;
+                    <a href="?page=shop" class="button">
+                        Explore Collection
+                    </a>
 
-}
+                </div>
 
+            `}
 
-/* ADMIN PRODUCT LIST */
+        </section>
 
-function renderAdmin() {
-
-    const el = $("#admin-products");
-
-    if (!el) return;
-
-    el.innerHTML = products.map(p => `
-
-        <div class="admin-row">
-
-            <div>
-
-                <b>${escapeHTML(p.name)}</b>
-
-                <small>
-                    ${escapeHTML(p.category)}
-                    · ${rupees(p.price)}
-                    · Stock: ${escapeHTML(p.stock ?? "Not set")}
-                    ${p.active ? "" : " · Hidden"}
-                </small>
-
-            </div>
-
-            <div>
-
-                <button type="button" class="button outline"
-                    data-edit="${escapeHTML(p.id)}">
-                    Edit
-                </button>
-
-                <button type="button" class="button outline"
-                    data-active="${escapeHTML(p.id)}">
-                    ${p.active ? "Hide" : "Show"}
-                </button>
-
-            </div>
-
-        </div>
-
-    `).join("");
-
-}
-
-function clearAdmin() {
-
-    $("#admin-form").reset();
-    $("#edit-id").value = "";
-    $("#admin-form-title").textContent = "Add Product";
+    `;
 
 }
 
 
-/* BUTTON INTERACTIONS */
+/* =========================
+   WISHLIST
+========================= */
 
-document.addEventListener("click", event => {
+function toggleWishlist(id) {
 
-    const button = event.target.closest("button");
+    if (!findProduct(id)) return;
 
-    if (!button) return;
+    const exists = wishlist.includes(id);
 
-    const d = button.dataset;
+    const next = exists
 
-    if (d.add) {
-        addCart(d.add);
-    }
+        ? wishlist.filter(item => item !== id)
 
-    if (d.wish) {
-        toggleWish(d.wish);
-    }
+        : [...wishlist, id];
 
-    if (d.remove) {
+    if (save("wishlist", next)) {
 
-        cart = cart.filter(x => x.id !== d.remove);
+        wishlist = next;
 
-        save();
-        renderCart();
+        if (page === "wishlist" || page === "product") {
 
-    }
+            renderCurrentPage();
 
-    if (d.qty) {
+        } else {
 
-        const row = cart.find(x => x.id === d.id);
+            $$('[data-action="wishlist"]').forEach(button => {
 
-        if (row) {
+                if (button.dataset.id !== id) return;
 
-            row.qty = Math.min(
-                99, row.qty + Number(d.qty)
-            );
+                button.classList.toggle("selected", !exists);
+                button.setAttribute("aria-pressed", !exists);
 
-            if (row.qty <= 0) {
-                cart = cart.filter(x => x !== row);
-            }
-
-            save();
-            renderCart();
+            });
 
         }
 
-    }
-
-
-    /* EDIT PRODUCT */
-
-    if (d.edit && page === "admin") {
-
-        const p = products.find(x => x.id === d.edit);
-
-        if (!p) return;
-
-        $("#edit-id").value = p.id;
-        $("#admin-name").value = p.name;
-        $("#admin-category").value = p.category;
-        $("#admin-price").value = p.price;
-        $("#admin-stock").value = p.stock ?? 0;
-        $("#admin-upload").value = "";
-        $("#admin-image").value = p.image;
-        $("#admin-description").value = p.description;
-
-        $("#admin-form-title").textContent = "Edit Product";
-
-        $("#admin-name").focus();
-
-    }
-
-
-    /* HIDE OR SHOW PRODUCT */
-
-    if (d.active && page === "admin") {
-
-        const p = products.find(x => x.id === d.active);
-
-        if (!p) return;
-
-        const next = products.map(x =>
-            x.id === p.id ? {...x, active: !x.active} : x
-        );
-
-        if (!savePreview("catalogue", next)) return;
-
-        products = next;
-
-        if (p.active) {
-            cart = cart.filter(x => x.id !== p.id);
-            wishlist = wishlist.filter(x => x !== p.id);
-        }
-
-        save();
-        renderAdmin();
-
-        toast("Preview catalogue updated");
-
-    }
-
-});
-
-
-/* MOBILE NAVIGATION */
-
-$("#mobile-menu")?.addEventListener("click", event => {
-
-    const expanded = $(".navigation").classList.toggle("open");
-
-    event.currentTarget.setAttribute("aria-expanded", String(expanded));
-
-});
-
-$(".dropdown-button")?.addEventListener("click", event => {
-
-    const expanded = $(".dropdown").classList.toggle("open");
-
-    event.currentTarget.setAttribute("aria-expanded", String(expanded));
-
-});
-
-document.addEventListener("click", event => {
-
-    if (!event.target.closest(".dropdown")) {
-
-        $(".dropdown")?.classList.remove("open");
-
-        $(".dropdown-button")?.setAttribute(
-            "aria-expanded", "false"
+        toast(
+            exists
+                ? "Removed from wishlist"
+                : "Added to wishlist ♡"
         );
 
     }
 
-});
+}
 
-document.addEventListener("keydown", event => {
+function renderWishlist() {
 
-    if (event.key === "Escape") {
+    main.innerHTML = `
 
-        $(".dropdown")?.classList.remove("open");
-        $(".navigation")?.classList.remove("open");
+        ${pageHeader("My Wishlist", "Keep your favourites close.")}
 
-        $(".dropdown-button")?.setAttribute("aria-expanded", "false");
-        $("#mobile-menu")?.setAttribute("aria-expanded", "false");
+        <section class="page-section">
+
+            <div id="wishlist-grid" class="product-grid"></div>
+
+        </section>
+
+    `;
+
+    renderGrid(
+        "#wishlist-grid",
+        activeProducts().filter(product =>
+            wishlist.includes(product.id)
+        )
+    );
+
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+function renderSearch() {
+
+    main.innerHTML = `
+
+        ${pageHeader("Search", "Find something beautiful.")}
+
+        <section class="page-section">
+
+            <form id="search-form"
+                  class="panel form-panel"
+                  style="margin-bottom:25px">
+
+                <label>
+
+                    Search jewellery
+
+                    <input type="search"
+                           id="search-input"
+                           placeholder="Search earrings, pendants, watches...">
+
+                </label>
+
+            </form>
+
+            <div id="search-results" class="product-grid"></div>
+
+        </section>
+
+    `;
+
+    function search() {
+
+        const query = $("#search-input").value.trim().toLowerCase();
+
+        const results = activeProducts().filter(product =>
+
+            `${product.name} ${product.category} ${product.description}`
+                .toLowerCase().includes(query)
+
+        );
+
+        renderGrid("#search-results", results);
 
     }
 
-});
+    $("#search-input").oninput = search;
 
-
-/* NEWSLETTER AND CONTACT */
-
-$$(".newsletter-form, .preview-form").forEach(form => {
-
-    form.addEventListener("submit", event => {
+    $("#search-form").onsubmit = event => {
 
         event.preventDefault();
 
-        toast("Design preview — this form is not connected.");
+        search();
 
-    });
+    };
 
-});
+    search();
+
+}
 
 
-/* PAGE INITIALIZATION */
+/* =========================
+   DEMO OWNER ACCESS
 
-$("#sort")?.addEventListener("change", loadGrid);
+   DO NOT USE REAL PASSWORDS.
+   Replace with Supabase Auth.
+========================= */
 
-if (page === "search") {
+const DEMO_OWNER = "demo-owner";
+const DEMO_PASSWORD = "DemoOnly123!";
 
-    $("#search-query").value = params.get("q") || "";
+function isOwner() {
 
-    $("#search-form").addEventListener("submit", event => {
+    return getSession("iyara-demo-admin") === "yes";
+
+}
+
+function isEditing() {
+
+    return isOwner() &&
+        getSession("iyara-live-edit") === "on";
+
+}
+
+
+/* =========================
+   MY ACCOUNT
+========================= */
+
+function renderAccount() {
+
+    main.innerHTML = `
+
+        ${pageHeader("My Account", "Welcome to IYARA LUXE.")}
+
+        <section class="page-section">
+
+            <div class="panel account-panel form-panel">
+
+                <h2>Sign in</h2>
+
+                <div class="login-tabs">
+
+                    <button class="active" id="email-tab">
+
+                        Email
+
+                    </button>
+
+                    <button id="phone-tab">
+
+                        Phone OTP
+
+                    </button>
+
+                </div>
+
+                <form id="login-form" class="form-panel">
+
+                    <label>
+
+                        Email address
+
+                        <input type="text"
+                               id="login-name"
+                               autocomplete="username"
+                               required>
+
+                    </label>
+
+                    <label>
+
+                        Password
+
+                        <input type="password"
+                               id="login-password"
+                               autocomplete="current-password"
+                               required>
+
+                    </label>
+
+                    <button class="button full">
+
+                        Sign in
+
+                    </button>
+
+                </form>
+
+                <div id="login-message" class="form-message"></div>
+
+                <button id="google-login" class="google-button">
+
+                    Continue with Google
+
+                </button>
+
+                <button id="signup-button" class="text-button">
+
+                    New here? Create an account
+
+                </button>
+
+                <p class="form-note">
+
+                    Customer authentication will be connected later.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    `;
+
+    $("#login-form").onsubmit = event => {
 
         event.preventDefault();
 
-        loadGrid();
-
-    });
-
-}
-
-if (["catalogue", "wishlist", "search"].includes(page)) {
-    loadGrid();
-}
-
-if (page === "product") {
-    renderDetail();
-}
-
-if (page === "cart") {
-    renderCart();
-}
-
-if (page === "checkout") {
-
-    const cityInput = $('input[autocomplete="address-level1"]');
-
-    if (cityInput) cityInput.autocomplete = "address-level2";
-
-    renderCheckout();
-
-    $("#checkout-form").addEventListener("submit", event => {
-
-        event.preventDefault();
-
-        toast("Online payment is not connected. No order was placed.");
-
-    });
-
-}
-
-
-/* CUSTOMER LOGIN AND DEMO ADMIN LOGIN */
-
-if (page === "account") {
-
-    $$(".tab").forEach(tab => {
-
-        tab.addEventListener("click", () => {
-
-            $$(".tab").forEach(x =>
-                x.classList.toggle("selected", x === tab)
-            );
-
-            $("#email-form").hidden = tab.dataset.tab !== "email";
-            $("#phone-form").hidden = tab.dataset.tab !== "phone";
-
-            $("#login-message").textContent = "";
-
-        });
-
-    });
-
-    let signup = false;
-
-    $("#account-switch").addEventListener("click", () => {
-
-        signup = !signup;
-
-        $("#account-title").textContent =
-            signup ? "Create an account" : "Sign in";
-
-        $("#account-submit").textContent =
-            signup ? "Create account" : "Sign in";
-
-        $("#account-switch").textContent =
-            signup
-                ? "Already have an account? Sign in"
-                : "New here? Create an account";
-
-        $("#login-name").type = signup ? "email" : "text";
-
-        $("#login-password").autocomplete =
-            signup ? "new-password" : "current-password";
-
-        $("#login-message").textContent = "";
-
-    });
-
-
-    /* DEMO OWNER ACCESS */
-
-    $("#email-form").addEventListener("submit", event => {
-
-        event.preventDefault();
-
-        const name = $("#login-name").value.trim();
+        const username = $("#login-name").value.trim();
         const password = $("#login-password").value;
 
-        if (
-            !signup &&
-            name === DEMO_OWNER &&
-            password === DEMO_PASSWORD
-        ) {
+        $("#login-password").value = "";
 
-            try {
+        if (username === DEMO_OWNER &&
+            password === DEMO_PASSWORD) {
 
-                sessionStorage.setItem("iyara-demo-admin", "yes");
+            if (setSession("iyara-demo-admin", "yes")) {
 
-                location.replace("index.html?page=admin");
+                location.href = "?page=admin";
 
-            } catch {
+            } else {
 
                 $("#login-message").textContent =
-                    "Please enable browser storage.";
+                    "Browser session storage is unavailable.";
 
             }
 
         } else {
 
             $("#login-message").textContent =
-                "Sign-in is unavailable. Customer accounts are not connected yet.";
+                "Customer accounts are not connected yet.";
 
         }
 
-        $("#login-password").value = "";
+    };
 
-    });
+    $("#phone-tab").onclick = () => {
 
+        $("#phone-tab").classList.add("active");
+        $("#email-tab").classList.remove("active");
 
-    /* CUSTOMER PHONE OTP */
+        $("#login-form").hidden = true;
 
-    $("#phone-form").addEventListener("submit", event => {
+        $("#login-message").textContent =
+            "Phone OTP will be available later.";
 
-        event.preventDefault();
+    };
 
-        toast("Phone OTP is not connected yet.");
+    $("#email-tab").onclick = () => {
 
-    });
+        $("#email-tab").classList.add("active");
+        $("#phone-tab").classList.remove("active");
+
+        $("#login-form").hidden = false;
+        $("#login-message").textContent = "";
+
+    };
+
+    $("#google-login").onclick = () =>
+        toast("Google sign-in is not connected yet.");
+
+    $("#signup-button").onclick = () =>
+        toast("Customer registration is not connected yet.");
 
 }
 
 
-/* UPLOAD AND COMPRESS PHOTOGRAPHS */
+/* =========================
+   CHECKOUT PREVIEW
+========================= */
 
-async function uploadPhoto(file) {
+function renderCheckout() {
+
+    main.innerHTML = `
+
+        ${pageHeader("Checkout", "Complete your jewellery selection.")}
+
+        <section class="page-section">
+
+            <div class="panel account-panel">
+
+                <h2>Order Summary</h2>
+
+                <p>
+                    Items: ${cart.reduce((count, item) => count + item.qty, 0)}
+                </p>
+
+                <p class="price">${money(subtotal())}</p>
+
+                <div class="admin-notice">
+
+                    This is a storefront preview.
+
+                    Online payments, delivery details and order processing
+                    are not connected yet.
+
+                </div>
+
+                <button class="button full" disabled>
+
+                    Pay Online
+
+                </button>
+
+                <div class="center">
+
+                    <a href="?page=cart">Return to Bag</a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+
+/* =========================
+   IMAGE COMPRESSION
+========================= */
+
+async function compressImage(file) {
 
     if (!file) return "";
 
-    if (
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 10 * 1024 * 1024
-    ) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
 
-        throw new Error(
-            "Choose a JPG, PNG or WebP photo under 10 MB."
-        );
+        throw new Error("Choose a JPG, PNG or WebP image.");
 
     }
 
@@ -1255,34 +1530,37 @@ async function uploadPhoto(file) {
 
     try {
 
-        const image = new Image();
+        const img = new Image();
 
-        image.src = url;
+        img.src = url;
 
-        await image.decode();
+        await img.decode();
 
         const scale = Math.min(
-            1, 900 / Math.max(image.width, image.height)
+            1,
+            1000 / Math.max(img.width, img.height)
         );
 
         const canvas = document.createElement("canvas");
 
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
 
-        const ctx = canvas.getContext("2d");
+        const context = canvas.getContext("2d");
 
-        ctx.fillStyle = "#fff";
+        context.fillStyle = "#FFF8F0";
 
-        ctx.fillRect(
-            0, 0, canvas.width, canvas.height
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.drawImage(
+            img,
+            0,
+            0,
+            canvas.width,
+            canvas.height
         );
 
-        ctx.drawImage(
-            image, 0, 0, canvas.width, canvas.height
-        );
-
-        return canvas.toDataURL("image/jpeg", 0.72);
+        return canvas.toDataURL("image/jpeg", 0.75);
 
     } finally {
 
@@ -1293,175 +1571,649 @@ async function uploadPhoto(file) {
 }
 
 
-/* SAVE ADMIN PREVIEW DATA */
+/* =========================
+   SAVE PRODUCTS
+========================= */
 
-function savePreview(key, value) {
+function saveProducts(next) {
 
-    if (storage.write(key, value)) {
-        return true;
-    }
+    if (!isOwner()) return false;
 
-    toast("Browser storage is full or unavailable. Try a smaller photo.");
+    if (!save("catalogue", next)) return false;
 
-    return false;
+    products = next;
+
+    cart = cart.filter(item => findProduct(item.id));
+    wishlist = wishlist.filter(id => findProduct(id));
+
+    save("cart", cart);
+    save("wishlist", wishlist);
+
+    updateCartCount();
+
+    return true;
 
 }
 
 
-/* ADMIN DASHBOARD FUNCTIONALITY */
+/* =========================
+   ADMIN DASHBOARD
+========================= */
 
-if (page === "admin") {
+function renderAdmin() {
 
-    /* ADMIN LOGOUT */
+    if (!isOwner()) {
 
-    $("#admin-signout").addEventListener("click", () => {
+        renderAccount();
 
-        sessionStorage.removeItem("iyara-demo-admin");
+        return;
 
-        location.replace("index.html?page=account");
+    }
 
-    });
+    main.innerHTML = `
 
-    window.addEventListener("pageshow", () => {
+        ${pageHeader("Owner Dashboard", "Manage your collection.")}
 
-        if (!hasDemoAccess()) {
-            location.replace("index.html?page=account");
-        }
+        <section class="page-section">
 
-    });
+            <div class="admin-heading">
+
+                <h2>Store Management</h2>
+
+                <div class="detail-actions">
+
+                    <a href="index.html" class="button outline">
+
+                        View Store
+
+                    </a>
+
+                    <button id="admin-signout" class="button">
+
+                        Sign out
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="admin-notice">
+
+                Demo mode: Changes are saved only in this browser.
+                Real authentication, payments, shared orders and
+                analytics require a backend.
+
+                Do not enter private customer information
+                or real passwords here.
+
+            </div>
 
 
-    /* CANCEL PRODUCT EDIT */
+            <!-- STORE STATISTICS -->
 
-    $("#admin-clear").addEventListener("click", clearAdmin);
+            <div class="admin-metrics">
+
+                <div class="panel metric">
+
+                    <p>Active Products</p>
+
+                    <strong>${activeProducts().length}</strong>
+
+                </div>
+
+                <div class="panel metric">
+
+                    <p>Website Visitors</p>
+
+                    <strong>Not connected</strong>
+
+                </div>
+
+                <div class="panel metric">
+
+                    <p>Paid Orders</p>
+
+                    <strong>Not connected</strong>
+
+                </div>
+
+                <div class="panel metric">
+
+                    <p>Total Revenue</p>
+
+                    <strong>Not connected</strong>
+
+                </div>
+
+            </div>
 
 
-    /* ADD AND SAVE PRODUCTS */
+            <!-- PRODUCT MANAGEMENT -->
 
-    $("#admin-form").addEventListener("submit", async event => {
+            <div class="admin-layout">
+
+                <form id="product-form"
+                      class="panel form-panel">
+
+                    <h2 id="product-form-title">Add Product</h2>
+
+                    <input id="edit-id" type="hidden">
+
+                    <label>
+
+                        Product Name
+
+                        <input id="product-name" required>
+
+                    </label>
+
+                    <label>
+
+                        Category
+
+                        <select id="product-category">
+
+                            ${categories.map(category => `
+
+                                <option>${e(category)}</option>
+
+                            `).join("")}
+
+                        </select>
+
+                    </label>
+
+                    <label>
+
+                        Price (₹)
+
+                        <input id="product-price"
+                               type="number"
+                               min="1"
+                               step="0.01"
+                               required>
+
+                    </label>
+
+                    <label>
+
+                        Stock
+
+                        <input id="product-stock"
+                               type="number"
+                               min="0"
+                               step="1"
+                               value="1"
+                               required>
+
+                    </label>
+
+                    <label>
+
+                        Upload Product Photo
+
+                        <input id="product-upload"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp">
+
+                    </label>
+
+                    <label>
+
+                        Or Image Path / URL
+
+                        <input id="product-image"
+                               placeholder="images/product.webp">
+
+                    </label>
+
+                    <label>
+
+                        Description
+
+                        <textarea id="product-description"></textarea>
+
+                    </label>
+
+                    <button class="button full">
+
+                        Save Product
+
+                    </button>
+
+                    <button id="cancel-edit"
+                            class="text-button"
+                            type="button">
+
+                        Cancel Edit
+
+                    </button>
+
+                </form>
+
+
+                <div class="panel">
+
+                    <h2>Manage Products</h2>
+
+                    ${products.map(product => {
+
+                        const discontinued =
+                            !categories.includes(product.category);
+
+                        return `
+
+                            <div class="admin-product">
+
+                                ${productPhoto(product)}
+
+                                <div>
+
+                                    <h3>${e(product.name)}</h3>
+
+                                    <p>
+
+                                        ${e(product.category)} ·
+                                        ${money(product.price)}
+
+                                    </p>
+
+                                    <p class="muted">
+
+                                        Stock: ${e(product.stock ?? "Not set")}
+
+                                        |
+
+                                        ${discontinued
+                                            ? "Archived category"
+                                            : product.active === false
+                                                ? "Hidden"
+                                                : "Visible"}
+
+                                    </p>
+
+                                    <div class="admin-product-actions">
+
+                                        <button class="button outline"
+                                                data-action="admin-edit"
+                                                data-id="${e(product.id)}">
+
+                                            Edit
+
+                                        </button>
+
+                                        <button class="button outline"
+                                                data-action="admin-toggle"
+                                                data-id="${e(product.id)}"
+                                                ${discontinued ? "disabled" : ""}>
+
+                                            ${product.active === false
+                                                ? "Show"
+                                                : "Hide"}
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+            </div>
+
+
+            <!-- WEBSITE PHOTOS -->
+
+            <div class="admin-settings">
+
+                <form id="photo-form"
+                      class="panel form-panel">
+
+                    <h2>Website Photos</h2>
+
+                    <label>
+
+                        Choose Section
+
+                        <select id="photo-key">
+
+                            ${Object.keys(defaultPhotos).map(key => `
+
+                                <option value="${key}">
+
+                                    ${e(key.replace(/-/g, " ")
+                                        .replace(/\b\w/g, char => char.toUpperCase()))}
+
+                                </option>
+
+                            `).join("")}
+
+                        </select>
+
+                    </label>
+
+                    <label>
+
+                        Upload New Photograph
+
+                        <input id="site-photo-upload"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp">
+
+                    </label>
+
+                    <label>
+
+                        Or Image Path / URL
+
+                        <input id="site-photo-url"
+                               placeholder="https://...">
+
+                    </label>
+
+                    <button class="button">
+
+                        Save Photograph
+
+                    </button>
+
+                    <button id="reset-photo"
+                            class="text-button"
+                            type="button">
+
+                        Restore Original Photo
+
+                    </button>
+
+                </form>
+
+
+                <!-- BANNERS -->
+
+                <form id="banner-form"
+                      class="panel form-panel">
+
+                    <h2>Banners & Offers</h2>
+
+                    <label>
+
+                        Top Announcement
+
+                        <input id="admin-announcement"
+                               maxlength="100"
+                               required>
+
+                    </label>
+
+                    <label>
+
+                        Homepage Offer
+
+                        <input id="admin-offer"
+                               maxlength="100"
+                               required>
+
+                    </label>
+
+                    <button class="button">
+
+                        Save Banner
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- CUSTOMER ORDERS -->
+
+            <div class="panel admin-orders">
+
+                <h2>Customer Orders</h2>
+
+                <p class="muted">
+
+                    Paid customer orders will appear here after the
+                    backend and online payments are connected.
+
+                </p>
+
+            </div>
+
+
+            <!-- INVOICE MANAGEMENT -->
+
+            <div class="panel admin-orders">
+
+                <h2>Invoice Management</h2>
+
+                <p class="muted">
+
+                    Generate, download and print customer invoices
+                    after order processing is connected.
+
+                </p>
+
+                <button class="button outline" disabled>
+
+                    Download Invoice
+
+                </button>
+
+            </div>
+
+
+            <!-- SHIPPING MANAGEMENT -->
+
+            <div class="panel admin-orders">
+
+                <h2>Shipping Management</h2>
+
+                <p class="muted">
+
+                    Courier name, AWB tracking number, dispatch date
+                    and delivery status will be managed here.
+
+                </p>
+
+                <button class="button outline" disabled>
+
+                    Manage Shipments
+
+                </button>
+
+            </div>
+
+
+            <!-- NEWSLETTER MANAGEMENT -->
+
+            <div class="panel admin-orders">
+
+                <h2>Newsletter Subscribers</h2>
+
+                <p class="muted">
+
+                    New collection announcements will be available
+                    after the email service is connected.
+
+                </p>
+
+                <button class="button outline" disabled>
+
+                    Notify Subscribers
+
+                </button>
+
+            </div>
+
+        </section>
+
+    `;
+
+    setupAdminForms();
+
+}
+
+
+/* =========================
+   ADMIN FORM ACTIONS
+========================= */
+
+function setupAdminForms() {
+
+    $("#admin-signout").onclick = () => {
+
+        setSession("iyara-demo-admin", null);
+        setSession("iyara-live-edit", null);
+
+        location.href = "index.html";
+
+    };
+
+
+    /* SAVE PRODUCT */
+
+    $("#product-form").onsubmit = async event => {
 
         event.preventDefault();
 
+        if (!isOwner()) return;
+
         const id = $("#edit-id").value;
 
-        const p = products.find(x => x.id === id);
+        const oldProduct = products.find(product =>
+            product.id === id
+        );
 
-        const name = $("#admin-name").value.trim();
+        const name = $("#product-name").value.trim();
+        const category = $("#product-category").value;
 
-        const category = $("#admin-category").value;
+        const price = Number($("#product-price").value);
+        const stock = Number($("#product-stock").value);
 
-        const price = Number($("#admin-price").value);
+        if (!name ||
+            !categories.includes(category) ||
+            !Number.isFinite(price) ||
+            price < 1 ||
+            !Number.isInteger(stock) ||
+            stock < 0) {
 
-        const stock = Number($("#admin-stock").value);
+            toast("Please enter valid product details.");
 
-        let image = $("#admin-image").value.trim();
+            return;
+
+        }
 
         try {
 
-            if ($("#admin-upload").files[0]) {
+            const file = $("#product-upload").files[0];
 
-                image = await uploadPhoto(
-                    $("#admin-upload").files[0]
-                );
+            let image = $("#product-image").value.trim();
+
+            if (file) {
+
+                image = await compressImage(file);
 
             }
 
-            if (
-                !name ||
-                !allowedCategories.includes(category) ||
-                !Number.isFinite(price) ||
-                price < 1 ||
-                !Number.isInteger(stock) ||
-                stock < 0 ||
-                (image && !safeImage(image))
-            ) {
+            if (image && !safeImage(image)) {
 
-                toast("Please check the product fields.");
+                toast("Please enter a valid image path.");
 
                 return;
 
             }
 
-            const data = {
+            const product = {
 
-                id: id || "demo-" + Date.now(),
+                ...oldProduct,
+
+                id: id || (
+                    "product-" +
+                    (globalThis.crypto?.randomUUID?.() || Date.now())
+                ),
 
                 name,
+
                 category,
+
                 price,
+
                 stock,
+
                 image,
 
-                description:
-                    $("#admin-description").value.trim(),
+                description: $("#product-description").value.trim(),
 
-                active: p?.active ?? true
+                active: oldProduct?.active !== false
 
             };
 
-            const next = p
+            const next = id
 
-                ? products.map(x => x.id === id ? data : x)
+                ? products.map(item =>
+                    item.id === id ? product : item
+                )
 
-                : [...products, data];
+                : [...products, product];
 
-            if (!savePreview("catalogue", next)) return;
+            if (saveProducts(next)) {
 
-            products = next;
+                renderCurrentPage();
 
-            clearAdmin();
+                toast("Product saved successfully.");
 
-            renderAdmin();
+            }
 
-            toast("Product saved in this browser.");
+        } catch (error) {
 
-        } catch (err) {
-
-            toast(err.message || "Photo could not be read.");
+            toast(error.message || "Unable to save product.");
 
         }
 
-    });
+    };
 
 
-    /* WEBSITE PHOTO MANAGEMENT */
+    /* CANCEL PRODUCT EDIT */
 
-    const loadPhotoField = () => {
+    $("#cancel-edit").onclick = () => {
 
-        const key = $("#photo-key").value;
+        $("#product-form").reset();
+        $("#edit-id").value = "";
 
-        $("#site-image").value = sitePhotos[key] || "";
-
-        $("#site-upload").value = "";
+        $("#product-form-title").textContent =
+            "Add Product";
 
     };
 
-    $("#photo-key").addEventListener("change", loadPhotoField);
 
-    loadPhotoField();
+    /* SAVE WEBSITE PHOTO */
 
-
-    /* SAVE WEBSITE PHOTOGRAPHS */
-
-    $("#photo-form").addEventListener("submit", async event => {
+    $("#photo-form").onsubmit = async event => {
 
         event.preventDefault();
 
+        if (!isOwner()) return;
+
         try {
 
-            const key = $("#photo-key").value;
-
-            const file = $("#site-upload").files[0];
+            const file = $("#site-photo-upload").files[0];
 
             const image = file
+                ? await compressImage(file)
+                : $("#site-photo-url").value.trim();
 
-                ? await uploadPhoto(file)
+            if (!safeImage(image)) {
 
-                : $("#site-image").value.trim();
-
-            if (!image || !safeImage(image)) {
-
-                toast("Choose a valid photo or image URL.");
+                toast("Choose a valid photograph.");
 
                 return;
 
@@ -1471,656 +2223,883 @@ if (page === "admin") {
 
                 ...sitePhotos,
 
-                [key]: image
+                [$("#photo-key").value]: image
 
             };
 
-            if (!savePreview("site-photos", next)) return;
+            if (save("site-photos", next)) {
 
-            Object.assign(sitePhotos, next);
+                sitePhotos = next;
 
-            loadPhotoField();
+                toast("Website photograph saved.");
 
-            toast("Photo saved. Open View Store to see it.");
+            }
 
-        } catch (err) {
+        } catch (error) {
 
-            toast(err.message || "Photo could not be read.");
+            toast(error.message);
 
         }
 
-    });
+    };
 
 
-    /* RESTORE ORIGINAL PHOTO */
+    /* RESTORE PHOTO */
 
-    $("#photo-reset").addEventListener("click", () => {
+    $("#reset-photo").onclick = () => {
 
-        const key = $("#photo-key").value;
+        if (!isOwner()) return;
 
         const next = {...sitePhotos};
 
+        const key = $("#photo-key").value;
+
         delete next[key];
 
-        if (!savePreview("site-photos", next)) return;
+        if (key === "pendant-necklaces") {
+            delete next.necklaces;
+        }
 
-        delete sitePhotos[key];
+        if (save("site-photos", next)) {
 
-        loadPhotoField();
+            sitePhotos = next;
 
-        toast("Original photo restored.");
+            toast("Original photograph restored.");
 
-    });
+        }
+
+    };
 
 
-    /* BANNER AND OFFER MANAGEMENT */
+    /* SAVE BANNER TEXT */
 
     $("#admin-announcement").value =
-        bannerSettings.announcement ||
-        "✦ Free Shipping on Orders Above ₹999 ✦";
+        banners.announcement || DEFAULT_ANNOUNCEMENT;
 
     $("#admin-offer").value =
-        bannerSettings.offer ||
-        "Get 10% OFF on your first order";
+        banners.offer || DEFAULT_OFFER;
 
-    $("#banner-form").addEventListener("submit", event => {
+    $("#banner-form").onsubmit = event => {
 
         event.preventDefault();
 
+        if (!isOwner()) return;
+
         const next = {
 
-            announcement:
-                $("#admin-announcement").value.trim(),
+            announcement: $("#admin-announcement").value.trim(),
 
-            offer:
-                $("#admin-offer").value.trim()
+            offer: $("#admin-offer").value.trim()
 
         };
 
         if (!next.announcement || !next.offer) return;
 
-        if (!savePreview("banners", next)) return;
+        if (save("banners", next)) {
 
-        $(".announcement-main").textContent = next.announcement;
+            banners = next;
 
-        Object.assign(bannerSettings, next);
+            renderBanners();
 
-        toast("Banner saved. Open View Store to see it.");
+            toast("Banner saved successfully.");
 
-    });
+        }
 
-
-    renderAdmin();
+    };
 
 }
 
-save();
-/* ===================================
-   IYARA LIVE EDIT MODE
-=================================== */
 
-if (hasDemoAccess() && page !== "admin") {
+/* =========================
+   EDIT EXISTING PRODUCT
+========================= */
 
-    let editing = sessionStorage.getItem("iyara-live-edit") === "on";
+function editProduct(id) {
 
-    let selectedPhoto = null;
-    let selectedText = null;
-    let uploading = false;
+    if (!isOwner()) return;
 
+    const product = products.find(item =>
+        item.id === id
+    );
 
-    /* CREATE OWNER TOOLBAR */
+    if (!product) return;
 
-    const toolbar = document.createElement("div");
+    $("#edit-id").value = product.id;
 
-    toolbar.className = "live-editor-toolbar";
+    $("#product-name").value = product.name;
 
-    toolbar.innerHTML = `
-        <span>Owner Preview</span>
+    $("#product-category").value =
+        categories.includes(product.category)
+            ? product.category
+            : "";
 
-        <button type="button" class="button"
-            id="live-edit-toggle">
-            Edit Mode
-        </button>
+    $("#product-price").value = product.price;
 
-        <a class="button outline"
-           href="index.html?page=admin">
-            Dashboard
-        </a>
-    `;
+    $("#product-stock").value = product.stock ?? 0;
 
-    document.body.appendChild(toolbar);
-    document.body.classList.add("live-editor-ready");
+    $("#product-image").value = product.image || "";
 
+    $("#product-description").value =
+        product.description || "";
 
-    /* HIDDEN PHOTO UPLOADER */
+    $("#product-form-title").textContent = "Edit Product";
 
-    const photoPicker = document.createElement("input");
-
-    photoPicker.type = "file";
-    photoPicker.accept = "image/jpeg,image/png,image/webp";
-    photoPicker.hidden = true;
-
-    document.body.appendChild(photoPicker);
-
-
-    /* CREATE TEXT EDITING POPUP */
-
-    const editorDialog = document.createElement("dialog");
-
-    editorDialog.className = "live-editor-dialog";
-
-    editorDialog.innerHTML = `
-        <form id="live-text-form">
-
-            <h2 id="live-editor-title">Edit Details</h2>
-
-            <label>
-                <span id="live-field-label">New value</span>
-
-                <input id="live-edit-value" required>
-            </label>
-
-            <div class="live-editor-actions">
-
-                <button type="button"
-                    class="button outline"
-                    id="live-edit-cancel">
-                    Cancel
-                </button>
-
-                <button type="submit" class="button">
-                    Save Changes
-                </button>
-
-            </div>
-
-        </form>
-    `;
-
-    document.body.appendChild(editorDialog);
-
-
-    /* TURN EDIT MODE ON OR OFF */
-
-    function applyLiveEditMode() {
-
-        document.body.classList.toggle(
-            "live-edit-mode", editing
-        );
-
-        $("#live-edit-toggle").textContent =
-            editing ? "Done Editing" : "Edit Mode";
-
-        $("#live-edit-toggle").setAttribute(
-            "aria-pressed", String(editing)
-        );
-
-        sessionStorage.setItem(
-            "iyara-live-edit", editing ? "on" : "off"
-        );
-
-        refreshEditFocus();
-
-    }
-
-    $("#live-edit-toggle").addEventListener("click", () => {
-
-        if (!hasDemoAccess()) return;
-
-        editing = !editing;
-
-        applyLiveEditMode();
-
-        toast(editing
-            ? "Edit Mode enabled. Click a photo or highlighted text."
-            : "Edit Mode disabled."
-        );
-
+    $("#product-form").scrollIntoView({
+        behavior: "smooth"
     });
 
+}
 
-    /* KEYBOARD ACCESSIBILITY */
 
-    function refreshEditFocus() {
+/* =========================
+   DIRECT WEBSITE EDIT MODE
+========================= */
 
-        $$("[data-editor-focus]").forEach(element => {
+function renderOwnerToolbar() {
 
-            element.removeAttribute("tabindex");
-            element.removeAttribute("role");
-            element.removeAttribute("data-editor-focus");
+    const visible = isOwner() && page !== "admin";
 
-        });
+    $("#owner-toolbar").hidden = !visible;
 
-        if (!editing) return;
+    document.body.classList.toggle(
+        "editing",
+        visible && isEditing()
+    );
 
-        $$(
-            ".photo-slot[data-photo]," +
-            ".photo-slot[data-product-photo]," +
-            ".announcement-main," +
-            ".offer-copy p," +
-            ".product-info p," +
-            ".detail-info h1," +
-            ".detail-price"
-        ).forEach(element => {
+    $("#edit-mode").textContent =
+        isEditing() ? "Exit Edit Mode" : "Edit Mode";
 
-            if (!element.closest("a, button")) {
+}
 
-                element.tabIndex = 0;
-                element.setAttribute("role", "button");
-                element.setAttribute("data-editor-focus", "true");
+$("#edit-mode").onclick = () => {
 
-            }
+    if (!isOwner()) return;
 
-        });
+    setSession(
+        "iyara-live-edit",
+        isEditing() ? null : "on"
+    );
 
-    }
+    renderOwnerToolbar();
 
-    document.addEventListener("keydown", event => {
+};
 
-        if (!editing || !hasDemoAccess()) return;
+let pendingPhoto = null;
 
-        if (
-            event.target.matches("[data-editor-focus]") &&
-            (event.key === "Enter" || event.key === " ")
-        ) {
 
-            event.preventDefault();
-            event.target.click();
+document.addEventListener("click", event => {
 
-        }
+    if (!isEditing() || page === "admin") return;
 
-    });
 
+    /* CLICK PHOTO */
 
-    /* IDENTIFY CLICKED PHOTO OR TEXT */
+    const photo = event.target.closest(
+        "[data-photo], [data-product-photo]"
+    );
 
-    function getEditTarget(element) {
-
-        const photo = element.closest(".photo-slot");
-
-        if (photo?.dataset.photo) {
-
-            return {
-                type: "site-photo",
-                key: photo.dataset.photo
-            };
-
-        }
-
-        if (photo?.dataset.productPhoto) {
-
-            return {
-                type: "product-photo",
-                id: photo.dataset.productPhoto
-            };
-
-        }
-
-
-        /* TOP ANNOUNCEMENT */
-
-        const announcement =
-            element.closest(".announcement-main");
-
-        if (announcement) {
-
-            return {
-                type: "banner",
-                field: "announcement",
-                label: "Edit Announcement",
-                value: announcement.textContent.trim()
-            };
-
-        }
-
-
-        /* HOMEPAGE OFFER */
-
-        const offer = element.closest(".offer-copy p");
-
-        if (offer) {
-
-            return {
-                type: "banner",
-                field: "offer",
-                label: "Edit Offer",
-                value: offer.textContent.trim()
-            };
-
-        }
-
-
-        /* PRODUCT NAME OR PRICE */
-
-        const textElement = element.closest(
-            ".product-info h3, " +
-            ".product-info p, " +
-            ".detail-info h1, " +
-            ".detail-price"
-        );
-
-        if (!textElement) return null;
-
-        const card = textElement.closest(".product-card");
-
-        const id =
-            card?.querySelector("[data-product-photo]")
-                ?.dataset.productPhoto
-            || params.get("id");
-
-        const product = find(id);
-
-        if (!product) return null;
-
-        const field = textElement.matches(
-            ".product-info h3, .detail-info h1"
-        ) ? "name" : "price";
-
-        return {
-
-            type: "product-text",
-            id: product.id,
-            field,
-
-            label: field === "name"
-                ? "Edit Product Name"
-                : "Edit Product Price (₹)",
-
-            value: product[field]
-
-        };
-
-    }
-
-
-    /* OPEN EDITING POPUP */
-
-    function openTextEditor(target) {
-
-        selectedText = target;
-
-        const input = $("#live-edit-value");
-
-        $("#live-editor-title").textContent = target.label;
-        $("#live-field-label").textContent = target.label;
-
-        if (target.field === "price") {
-
-            input.type = "number";
-            input.min = "1";
-            input.step = "0.01";
-
-        } else {
-
-            input.type = "text";
-            input.maxLength = 100;
-
-        }
-
-        input.value = target.value;
-
-        editorDialog.showModal();
-        input.focus();
-
-    }
-
-
-    /* CLICK DIRECTLY ON WEBSITE CONTENT */
-
-    document.addEventListener("click", event => {
-
-        if (!editing || !hasDemoAccess()) return;
-
-        let target = getEditTarget(event.target);
-
-        // Allow keyboard activation of photos inside links.
-
-        if (
-            !target &&
-            event.detail === 0 &&
-            event.target.matches("a")
-        ) {
-
-            const photo = event.target.querySelector(
-                "[data-photo], [data-product-photo]"
-            );
-
-            if (photo) target = getEditTarget(photo);
-
-        }
-
-        if (!target) return;
+    if (photo) {
 
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        if (
-            target.type === "site-photo" ||
-            target.type === "product-photo"
-        ) {
+        pendingPhoto = {
 
-            if (uploading) return;
+            key: photo.dataset.photo,
 
-            selectedPhoto = target;
+            productId: photo.dataset.productPhoto
 
-            photoPicker.value = "";
+        };
 
-            photoPicker.click();
+        $("#live-photo-input").value = "";
 
-        } else {
+        $("#live-photo-input").click();
 
-            openTextEditor(target);
+        return;
 
-        }
-
-    }, true);
+    }
 
 
-    /* REPLACE SELECTED PHOTOGRAPH */
+    /* CLICK PRODUCT NAME OR PRICE */
 
-    photoPicker.addEventListener("change", async () => {
+    const editable = event.target.closest("[data-edit]");
 
-        const file = photoPicker.files[0];
-        const target = selectedPhoto;
-
-        if (!file || !target || !hasDemoAccess()) return;
-
-        uploading = true;
-
-        try {
-
-            const image = await uploadPhoto(file);
-
-
-            /* REPLACE HOMEPAGE OR CATEGORY PHOTO */
-
-            if (target.type === "site-photo") {
-
-                const next = {
-                    ...sitePhotos,
-                    [target.key]: image
-                };
-
-                if (!savePreview("site-photos", next)) return;
-
-            }
-
-
-            /* REPLACE PRODUCT PHOTO */
-
-            if (target.type === "product-photo") {
-
-                const next = products.map(product =>
-
-                    product.id === target.id
-
-                    ? {
-                        ...product,
-                        image
-                    }
-
-                    : product
-
-                );
-
-                if (!savePreview("catalogue", next)) return;
-
-            }
-
-            location.reload();
-
-        } catch (error) {
-
-            toast(error.message || "Photo could not be uploaded.");
-
-        } finally {
-
-            uploading = false;
-            selectedPhoto = null;
-            photoPicker.value = "";
-
-        }
-
-    });
-
-
-    /* SAVE EDITED NAME, PRICE OR BANNER */
-
-    $("#live-text-form").addEventListener("submit", event => {
+    if (editable) {
 
         event.preventDefault();
+        event.stopImmediatePropagation();
 
-        if (!selectedText || !hasDemoAccess()) return;
+        const product = findProduct(editable.dataset.id);
 
-        const target = selectedText;
+        if (!product) return;
 
-        let value = $("#live-edit-value").value.trim();
+        const field = editable.dataset.edit;
 
-        if (!value) {
+        if (!["name", "price"].includes(field)) return;
 
-            toast("Please enter a value.");
+        const value = prompt(
+
+            field === "price"
+                ? "Enter new price"
+                : "Enter new product name",
+
+            product[field]
+
+        );
+
+        if (value === null || !value.trim()) return;
+
+        const formatted =
+            field === "price" ? Number(value) : value.trim();
+
+        if (field === "price" &&
+            (!Number.isFinite(formatted) || formatted < 1)) {
+
+            toast("Please enter a valid price.");
+
             return;
 
         }
 
+        const next = products.map(item =>
 
-        /* VALIDATE PRICE */
+            item.id === product.id
 
-        if (target.field === "price") {
+                ? {...item, [field]: formatted}
 
-            value = Number(value);
+                : item
 
-            if (!Number.isFinite(value) || value < 1) {
+        );
 
-                toast("Please enter a valid price.");
-                return;
+        if (saveProducts(next)) {
 
-            }
+            renderCurrentPage();
 
-        }
-
-
-        /* SAVE PRODUCT NAME OR PRICE */
-
-        if (target.type === "product-text") {
-
-            const next = products.map(product =>
-
-                product.id === target.id
-
-                ? {
-                    ...product,
-                    [target.field]: value
-                }
-
-                : product
-
-            );
-
-            if (!savePreview("catalogue", next)) return;
+            toast("Product updated.");
 
         }
 
+        return;
 
-        /* SAVE ANNOUNCEMENT OR OFFER */
-
-        if (target.type === "banner") {
-
-            const next = {
-                ...bannerSettings,
-                [target.field]: value
-            };
-
-            if (!savePreview("banners", next)) return;
-
-        }
-
-        editorDialog.close();
-
-        location.reload();
-
-    });
+    }
 
 
-    /* CANCEL TEXT EDITING */
+    /* CLICK BANNER TEXT */
 
-    $("#live-edit-cancel").addEventListener("click", () => {
+    const banner = event.target.closest("[data-banner]");
 
-        selectedText = null;
+    if (banner) {
 
-        editorDialog.close();
+        event.preventDefault();
+        event.stopImmediatePropagation();
 
-    });
+        const value = prompt(
+            "Enter new banner text",
+            banner.textContent.trim()
+        );
 
+        if (!value?.trim()) return;
 
-    /* SUPPORT NEWLY DISPLAYED PRODUCTS */
+        const next = {
 
-    const observer = new MutationObserver(() => {
+            ...banners,
 
-        if (editing) refreshEditFocus();
+            [banner.dataset.banner]: value.trim().slice(0, 100)
 
-    });
+        };
 
-    observer.observe($("#main-content"), {
-        childList: true,
-        subtree: true
-    });
+        if (save("banners", next)) {
 
+            banners = next;
 
-    /* REMOVE EDIT MODE AFTER LOGOUT */
+            renderBanners();
 
-    window.addEventListener("pageshow", () => {
-
-        if (!hasDemoAccess()) {
-
-            editing = false;
-
-            document.body.classList.remove(
-                "live-edit-mode",
-                "live-editor-ready"
-            );
-
-            toolbar.remove();
-
-            observer.disconnect();
-
-            refreshEditFocus();
+            toast("Banner updated.");
 
         }
 
-    });
+    }
+
+}, true);
 
 
-    /* INITIALIZE LIVE EDIT MODE */
+/* =========================
+   SAVE LIVE EDIT PHOTO
+========================= */
 
-    applyLiveEditMode();
+$("#live-photo-input").onchange = async event => {
 
-} else if (!hasDemoAccess()) {
+    if (!isOwner() || !pendingPhoto) return;
+
+    const file = event.target.files[0];
+
+    const target = pendingPhoto;
+
+    pendingPhoto = null;
+
+    if (!file) return;
 
     try {
 
-        sessionStorage.removeItem("iyara-live-edit");
+        const image = await compressImage(file);
 
-    } catch {}
+        if (target.key) {
+
+            const next = {
+
+                ...sitePhotos,
+
+                [target.key]: image
+
+            };
+
+            if (!save("site-photos", next)) return;
+
+            sitePhotos = next;
+
+        } else {
+
+            const next = products.map(product =>
+
+                product.id === target.productId
+
+                    ? {...product, image}
+
+                    : product
+
+            );
+
+            if (!saveProducts(next)) return;
+
+        }
+
+        renderPhotos();
+
+        toast("Photograph updated successfully.");
+
+    } catch (error) {
+
+        toast(error.message || "Unable to update photograph.");
+
+    }
+
+};
+
+
+/* =========================
+   ABOUT PAGE
+========================= */
+
+function renderAbout() {
+
+    main.innerHTML = `
+
+        ${pageHeader("About IYARA LUXE", "The Art of Elegance")}
+
+        <section class="page-section">
+
+            <div class="panel">
+
+                <h2>Our Story</h2>
+
+                <p>
+
+                    IYARA LUXE celebrates timeless elegance,
+                    individuality and the beauty of everyday luxury.
+
+                </p>
+
+                <br>
+
+                <p>
+
+                    Our vision is to bring thoughtfully curated jewellery
+                    to every woman, making ordinary moments feel special.
+
+                </p>
+
+                <br>
+
+                <p>
+
+                    Every piece is an expression of your story,
+                    your confidence and your unique elegance.
+
+                </p>
+
+                <div class="center">
+
+                    <a href="?page=shop" class="button">
+
+                        Discover Our Collection
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    `;
 
 }
+
+
+/* =========================
+   JOURNAL PAGE
+========================= */
+
+function renderJournal() {
+
+    main.innerHTML = `
+
+        ${pageHeader("The Journal", "A little inspiration for everyday elegance.")}
+
+        <section class="page-section">
+
+            <div class="admin-settings">
+
+                <article class="panel">
+
+                    <h2>Everyday Elegance</h2>
+
+                    <p>
+
+                        Pair delicate pendant necklaces and minimal
+                        earrings with simple outfits for a timeless look.
+
+                    </p>
+
+                </article>
+
+                <article class="panel">
+
+                    <h2>Jewellery Care</h2>
+
+                    <p>
+
+                        Store your jewellery separately in a dry pouch.
+                        Follow the care instructions for each piece.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+
+/* =========================
+   CONTACT PAGE
+========================= */
+
+function renderContact() {
+
+    main.innerHTML = `
+
+        ${pageHeader("Contact Us", "We would love to hear from you.")}
+
+        <section class="page-section">
+
+            <div class="panel account-panel">
+
+                <h2>Get in Touch</h2>
+
+                <p>IYARA LUXE</p>
+
+                <p>Sankeshwar, Karnataka, India</p>
+
+                <br>
+
+                <a href="https://www.instagram.com/_iyara_luxe__09/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="button">
+
+                    Message us on Instagram
+
+                </a>
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+
+/* =========================
+   ORDER TRACKING PREVIEW
+========================= */
+
+function renderTrackOrder() {
+
+    main.innerHTML = `
+
+        ${pageHeader("Track Order", "Follow your jewellery journey.")}
+
+        <section class="page-section">
+
+            <form id="track-form"
+                  class="panel form-panel account-panel">
+
+                <h2>Track Your Order</h2>
+
+                <label>
+
+                    Order ID
+
+                    <input required placeholder="Enter your order ID">
+
+                </label>
+
+                <button class="button">
+
+                    Track Order
+
+                </button>
+
+                <p class="muted">
+
+                    Live order tracking will be connected later.
+
+                </p>
+
+            </form>
+
+        </section>
+
+    `;
+
+    $("#track-form").onsubmit = event => {
+
+        event.preventDefault();
+
+        toast("Order tracking is not connected yet.");
+
+    };
+
+}
+
+
+/* =========================
+   STORE POLICIES
+========================= */
+
+function renderPolicy(type) {
+
+    const policies = {
+
+        shipping: "Shipping Policy",
+
+        returns: "Returns & Exchanges",
+
+        faq: "Frequently Asked Questions",
+
+        privacy: "Privacy Policy",
+
+        terms: "Terms & Conditions"
+
+    };
+
+    main.innerHTML = `
+
+        ${pageHeader(policies[type])}
+
+        <section class="page-section">
+
+            <div class="panel">
+
+                <h2>${e(policies[type])}</h2>
+
+                <p>
+
+                    Our complete store policies will be published
+                    before the official launch.
+
+                </p>
+
+                <div class="center">
+
+                    <a href="?page=contact" class="button">
+
+                        Contact Us
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+function renderEmpty(message) {
+
+    main.innerHTML = `
+
+        ${pageHeader(message)}
+
+        <div class="empty-state">
+
+            <a href="index.html" class="button">
+
+                Return Home
+
+            </a>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================
+   BUTTON ACTIONS
+========================= */
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button || button.disabled) return;
+
+    const id = button.dataset.id;
+
+    switch (button.dataset.action) {
+
+        case "add-cart":
+
+            addCart(id);
+
+            break;
+
+
+        case "wishlist":
+
+            toggleWishlist(id);
+
+            break;
+
+
+        case "plus":
+
+            changeQuantity(id, 1);
+
+            break;
+
+
+        case "minus":
+
+            changeQuantity(id, -1);
+
+            break;
+
+
+        case "remove-cart": {
+
+            const next = cart.filter(item => item.id !== id);
+
+            if (save("cart", next)) {
+
+                cart = next;
+
+                renderCurrentPage();
+
+            }
+
+            break;
+
+        }
+
+
+        case "admin-edit":
+
+            if (isOwner()) {
+
+                editProduct(id);
+
+            }
+
+            break;
+
+
+        case "admin-toggle": {
+
+            if (!isOwner()) return;
+
+            const product = products.find(item => item.id === id);
+
+            if (!product ||
+                !categories.includes(product.category)) return;
+
+            const next = products.map(item =>
+
+                item.id === id
+
+                    ? {...item, active: item.active === false}
+
+                    : item
+
+            );
+
+            if (saveProducts(next)) {
+
+                renderCurrentPage();
+
+                toast("Product visibility updated.");
+
+            }
+
+            break;
+
+        }
+
+    }
+
+});
+
+
+/* =========================
+   NEWSLETTER
+========================= */
+
+$("#newsletter-form").onsubmit = event => {
+
+    event.preventDefault();
+
+    toast("Newsletter service will be connected later.");
+
+};
+
+
+/* =========================
+   WEBSITE PAGE ROUTING
+========================= */
+
+function renderCurrentPage() {
+
+    const category = categories.find(item =>
+        slug(item) === page
+    );
+
+    if (category) {
+
+        renderShop(category);
+
+    } else {
+
+        switch (page) {
+
+            case "home":
+                renderHome();
+                break;
+
+            case "shop":
+                renderShop();
+                break;
+
+            case "product":
+                renderProduct();
+                break;
+
+            case "wishlist":
+                renderWishlist();
+                break;
+
+            case "cart":
+                renderCart();
+                break;
+
+            case "search":
+                renderSearch();
+                break;
+
+            case "account":
+                renderAccount();
+                break;
+
+            case "admin":
+                renderAdmin();
+                break;
+
+            case "checkout":
+                renderCheckout();
+                break;
+
+            case "about":
+                renderAbout();
+                break;
+
+            case "journal":
+                renderJournal();
+                break;
+
+            case "contact":
+                renderContact();
+                break;
+
+            case "track-order":
+                renderTrackOrder();
+                break;
+
+            case "shipping":
+            case "returns":
+            case "faq":
+            case "privacy":
+            case "terms":
+
+                renderPolicy(page);
+
+                break;
+
+            default:
+                renderEmpty("Page Not Found");
+
+        }
+
+    }
+
+    renderIcons();
+    renderPhotos();
+    renderBanners();
+    updateCartCount();
+    renderOwnerToolbar();
+
+    document.title =
+
+        page === "home"
+
+            ? "IYARA LUXE | The Art of Elegance"
+
+            : (main.querySelector("h1")?.textContent.trim() ||
+                "Store") + " | IYARA LUXE";
+
+    $$(".navigation a").forEach(link => {
+
+        const target = new URL(link.href)
+            .searchParams.get("page") || "home";
+
+        link.classList.toggle("active", target === page);
+
+    });
+
+}
+
+
+/* =========================
+   INITIALIZE WEBSITE
+========================= */
+
+renderCurrentPage();
