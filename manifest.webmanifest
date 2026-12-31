@@ -1,0 +1,18 @@
+{
+    "id": "./",
+    "name": "IYARA LUXE",
+    "short_name": "IYARA LUXE",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f6eee8",
+    "theme_color": "#69383F",
+    "icons": [
+        {
+            "src": "images/logo.webp",
+            "sizes": "1254x1254",
+            "type": "image/webp",
+            "purpose": "any"
+        }
+    ]
+}

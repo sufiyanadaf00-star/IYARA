@@ -1,0 +1,258 @@
+/* IYARA LUXE - ADMIN DASHBOARD DESIGN */
+
+.commerce-shell {
+    max-width:1440px;
+    margin:auto;
+    display:grid;
+    gap:20px;
+}
+
+.commerce-title,.order-top,.commerce-actions,.date-range {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.commerce-title,.order-top {justify-content:space-between}
+.commerce-title h2,.order-card h3 {margin:0}
+
+/* ADMIN NAVIGATION */
+
+.business-tabs {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:10px;
+    background:#fffaf6;
+    border:1px solid #e9dbd2;
+    border-radius:12px;
+    margin-bottom:8px;
+}
+
+.business-tabs a {
+    padding:10px 14px;
+    border-radius:7px;
+    color:#5a4038;
+    font-weight:600;
+    font-size:.91rem;
+    text-decoration:none;
+    white-space:nowrap;
+}
+
+.business-tabs a.selected {background:#785347;color:#fff}
+
+.business-tabs a:focus-visible,.button:focus-visible {
+    outline:3px solid #a77e6d;
+    outline-offset:2px;
+}
+
+.admin-catalogue-nav {
+    max-width:1300px;
+    margin:20px auto;
+    padding:0 20px;
+}
+
+/* DASHBOARD STATISTICS */
+
+.commerce-metrics {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.commerce-metrics .metric {padding:18px;text-align:left;min-width:0}
+.commerce-metrics .metric strong {display:block;font-size:1.55rem;overflow-wrap:anywhere}
+.commerce-metrics .metric small {display:block;color:#765f57;font-size:.78rem;margin-top:7px}
+
+/* LAYOUT */
+
+.commerce-columns,.checkout-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:start;
+}
+
+#business-content {
+    display:grid;
+    gap:16px;
+    min-width:0;
+}
+
+#business-content .panel,.order-card,#checkout-area .panel {
+    min-width:0;
+    padding:20px;
+}
+
+/* TABLES */
+
+.commerce-table-scroll {overflow:auto;max-width:100%;margin-top:14px}
+
+.commerce-table {
+    border-collapse:collapse;
+    width:100%;
+    font-size:.86rem;
+    text-align:left;
+}
+
+.commerce-table th {
+    background:#f7eee8;
+    color:#60463c;
+    font-weight:600;
+    position:sticky;
+    top:0;
+}
+
+.commerce-table th,.commerce-table td {
+    padding:11px 10px;
+    border-bottom:1px solid #eadfd8;
+    vertical-align:middle;
+}
+
+.commerce-table td:first-child {min-width:110px}
+
+/* PRODUCT PHOTOS */
+
+.small-photo {
+    width:62px;
+    height:62px;
+    display:inline-grid;
+    place-items:center;
+    background:#f7eee7;
+    border-radius:8px;
+    overflow:hidden;
+    margin:0 8px 4px 0;
+    vertical-align:middle;
+    color:#8b6f62;
+    font-size:.7rem;
+}
+
+.small-photo img {width:100%;height:100%;object-fit:cover}
+
+/* FORMS */
+
+.commerce-shell .form-panel label,.checkout-grid label {
+    display:grid;
+    gap:5px;
+    font-size:.88rem;
+}
+
+.commerce-shell .form-panel input,
+.commerce-shell .form-panel textarea,
+.commerce-shell .form-panel select,
+.checkout-grid input,
+.checkout-grid textarea,
+.checkout-grid select,
+.commerce-filter input,
+.commerce-filter select,
+.date-range input {
+    min-height:40px;
+    border:1px solid #cdb9ac;
+    background:#fff;
+    color:#3c2a23;
+    padding:9px 11px;
+    border-radius:6px;
+    width:100%;
+    font:inherit;
+}
+
+.commerce-shell .form-panel textarea,.checkout-grid textarea {
+    min-height:75px;
+    resize:vertical;
+}
+
+.date-range label,.commerce-filter label {
+    display:grid;
+    gap:4px;
+    font-size:.85rem;
+}
+
+.date-range {align-items:end}
+.commerce-filter {display:flex;gap:10px;flex-wrap:wrap}
+
+/* ERRORS AND STATUS */
+
+.commerce-error {
+    background:#fff2f2;
+    color:#8a2828;
+    padding:12px;
+    border:1px solid #e7b6b6;
+    border-radius:8px;
+    white-space:pre-wrap;
+}
+
+.commerce-check {display:flex!important;align-items:center;flex-wrap:wrap;gap:7px!important}
+.commerce-check input {width:auto!important;min-height:auto!important}
+.small-btn {font-size:.8rem;padding:9px 12px;min-height:36px}
+
+/* CUSTOMER ORDERS */
+
+#order-list,#customer-orders {display:grid;gap:14px}
+.order-card {display:grid;gap:12px}
+
+.status-pill {
+    background:#f3e6de;
+    color:#664437;
+    border-radius:20px;
+    padding:6px 10px;
+    font-weight:600;
+    font-size:.82rem;
+    text-transform:capitalize;
+}
+
+.order-lines {display:grid;gap:8px}
+
+.order-lines > div {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-bottom:1px solid #eaded6;
+    padding-bottom:6px;
+}
+
+.order-lines > div span:last-child {margin-left:auto}
+
+.order-address {
+    background:#f8f2ed;
+    padding:12px;
+    border-radius:8px;
+    font-size:.9rem;
+    line-height:1.55;
+    overflow-wrap:anywhere;
+}
+
+.order-form {
+    display:grid;
+    gap:8px;
+    padding:12px;
+    border:1px solid #e7d7ca;
+    border-radius:8px;
+}
+
+.order-card details summary {
+    cursor:pointer;
+    color:#754d41;
+    font-weight:600;
+    padding:8px 0;
+}
+
+.policy-text {white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.commerce-shell .muted {font-size:.86rem}
+
+/* RESPONSIVE DASHBOARD */
+
+@media(max-width:720px) {
+    .commerce-columns,.checkout-grid {grid-template-columns:1fr}
+    .business-tabs {overflow-x:auto;flex-wrap:nowrap}
+    .commerce-title .button {font-size:.85rem}
+    .commerce-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .commerce-metrics .metric {padding:12px}
+    .commerce-metrics .metric strong {font-size:1.2rem}
+    .order-top {gap:7px}
+    .commerce-shell .panel {padding:13px!important}
+    .date-range {flex-wrap:wrap}
+    .commerce-table th,.commerce-table td {padding:8px}
+    .business-tabs a {font-size:.85rem;padding:9px 10px}
+}
