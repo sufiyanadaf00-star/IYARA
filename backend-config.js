@@ -1,12 +1,7 @@
-/* =========================================
-   IYARA LUXE
-   SUPABASE BACKEND CONFIGURATION
-========================================= */
-
 window.IYARA_CONFIG = Object.freeze({
 
-    supabaseUrl: "",
+    supabaseUrl: "https://fhgdobmcumsqtvmlysml.supabase.co",
 
-    supabasePublishableKey: ""
+    supabasePublishableKey: "sb_publishable_R27BVYGYPbajWg-8HBZHeQ_lcevMfo5"
 
 });
