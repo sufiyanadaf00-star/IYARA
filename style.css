@@ -833,3 +833,41 @@ body.editing [data-product-photo]::before {
 
     #loader {display:none!important}
 }
+/* =========================================
+   PASSWORD VISIBILITY ICON
+========================================= */
+
+.password-visibility-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.password-visibility-wrap input {
+    margin-top: 0 !important;
+    padding-right: 52px !important;
+}
+
+.password-visibility-toggle {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: #69383f;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.password-visibility-toggle:hover {
+    background: rgba(105, 56, 63, 0.08);
+}
+
+.password-visibility-toggle:focus-visible {
+    outline: 2px solid #69383f;
+    outline-offset: 2px;
+}

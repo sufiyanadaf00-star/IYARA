@@ -2124,3 +2124,141 @@ async function initialize() {
 }
 
 // commerce.js initializes the website after both files have loaded.
+/* =========================================
+   IYARA LUXE
+   SHOW AND HIDE PASSWORD
+========================================= */
+
+(() => {
+
+    const eye = `
+        <svg viewBox="0 0 24 24"
+             width="21" height="21"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+
+            <circle cx="12" cy="12" r="3"/>
+
+        </svg>
+    `;
+
+    const eyeOff = `
+        <svg viewBox="0 0 24 24"
+             width="21" height="21"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7"/>
+
+            <path d="M9.4 5.4A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a15.5 15.5 0 0 1-3 3.7M6.3 6.4C3.6 8.3 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/>
+
+        </svg>
+    `;
+
+    function addPasswordVisibility() {
+
+        document.querySelectorAll(
+            '#login-password, #login-form input[type="password"]'
+        ).forEach(input => {
+
+            if (
+                input.closest(
+                    ".password-visibility-wrap"
+                )
+            ) return;
+
+            const wrap = document.createElement("span");
+
+            wrap.className = "password-visibility-wrap";
+
+            const toggle = document.createElement("span");
+
+            toggle.className = "password-visibility-toggle";
+
+            toggle.setAttribute("role", "button");
+
+            toggle.tabIndex = 0;
+
+            toggle.setAttribute(
+                "aria-label",
+                "Show password"
+            );
+
+            toggle.title = "Show password";
+
+            toggle.innerHTML = eye;
+
+            input.before(wrap);
+
+            wrap.append(input, toggle);
+
+            function changeVisibility(event) {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+                const show = input.type === "password";
+
+                input.type = show ? "text" : "password";
+
+                const label = show
+                    ? "Hide password"
+                    : "Show password";
+
+                toggle.setAttribute("aria-label", label);
+
+                toggle.title = label;
+
+                toggle.innerHTML = show ? eyeOff : eye;
+
+            }
+
+            toggle.addEventListener(
+                "click",
+                changeVisibility
+            );
+
+            toggle.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    changeVisibility(event);
+
+                }
+
+            });
+
+        });
+
+    }
+
+    addPasswordVisibility();
+
+    const observer = new MutationObserver(
+        addPasswordVisibility
+    );
+
+    observer.observe(
+        document.getElementById("main-content") ||
+        document.body,
+        {
+            childList: true,
+            subtree: true
+        }
+    );
+
+})();
