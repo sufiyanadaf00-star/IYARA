@@ -265,3 +265,14 @@
 #main-content:has(> .store-status) #sort-products {
     display: none !important;
 }
+
+/* IYARA PRELAUNCH PRICE DESIGN */
+
+#main-content:has(> .store-status) .price,
+#main-content:has(> .store-status) .product-price,
+#main-content:has(> .store-status) .detail-price,
+#main-content:has(> .store-status) [data-edit="price"],
+#main-content:has(> .store-status) .product-info > p:not([class]),
+#main-content:has(> .store-status) #sort-products {
+    display: none !important;
+}
