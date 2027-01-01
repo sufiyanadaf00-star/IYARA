@@ -32,8 +32,7 @@
 
     const message = () =>
         "Opening soon — book your favourites for free. " +
-        "We'll email you when they can be ordered. " +
-        "No payment or guaranteed reservation.";
+        "We'll email you when they can be ordered. ";
 
     // LOAD STORE OPENING STATUS
 
