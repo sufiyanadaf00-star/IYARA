@@ -1101,7 +1101,7 @@ to authenticated;
 
 -- PREVENT LIVE ORDERS BEFORE JANUARY 15
 
-create function public.guard_launch_date()
+create or replace function public.guard_launch_date()
 
 returns trigger
 
