@@ -591,7 +591,7 @@ function adminInventory(node, s) {
 
                 s.inventory.map(p => [
                     picture(p) + e(p.name),
-                    money(p.price),
+                    (p.price == null ? "Price pending" : money(p.price)),
                     e(p.purchased),
                     e(p.reserved),
                     e(p.sold),

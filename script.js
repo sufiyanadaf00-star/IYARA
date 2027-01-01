@@ -581,7 +581,7 @@ function productCard(product) {
                 <p class="price"
                     data-edit="price"
                     data-id="${e(product.id)}">
-                    ${money(product.price)}
+                    ${(product.price == null ? "Price pending" : money(product.price))}
                 </p>
 
                 ${purchaseButton(product)}

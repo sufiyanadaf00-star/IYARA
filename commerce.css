@@ -256,3 +256,12 @@
     .commerce-table th,.commerce-table td {padding:8px}
     .business-tabs a {font-size:.85rem;padding:9px 10px}
 }
+/* IYARA LUXE - PRELAUNCH PRICING */
+
+#main-content:has(> .store-status) .price {
+    display: none !important;
+}
+
+#main-content:has(> .store-status) #sort-products {
+    display: none !important;
+}
